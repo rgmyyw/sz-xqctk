@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}设置{% endblock %}
+{% block heading %}设置{% endblock %}
+{% block content %}
+<form method="post" action="/settings" id="settings-form" class="stack" data-channel-fields='{{ CHANNEL_FIELDS|tojson }}' data-channel-hints='{{ CHANNEL_HINTS|tojson }}'>
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <section class="card form" data-od-id="settings-notify">
+    <div class="card-head"><h2>消息通知</h2><span class="muted small">重新申请成功或失败、摇号结果 (中签 / 未中签) 及其它申请状态变化、密码错误、被安全闸拦截时推送</span></div>
+    <div class="form-pad">
+      <div class="row">
+        <label>通知渠道
+          <select name="notify_type" id="notify-type">
+            <option value="">不通知</option>
+            {% for key, ch in CHANNELS.items() %}<option value="{{ key }}" {{ 'selected' if notify.type == key }}>{{ ch.name }}</option>{% endfor %}
+          </select>
+        </label>
+        <p class="muted small self-end" id="channel-hint" aria-live="polite"></p>
+        <label data-field="url">Webhook 地址<input name="notify_url" value="{{ notify.url or '' }}" placeholder="https://..." autocomplete="off"></label>
+        <label data-field="token">PushPlus token<input name="notify_token" value="{{ notify.token or '' }}" autocomplete="off"></label>
+        <label data-field="sendkey">Server酱 SendKey<input name="notify_sendkey" value="{{ notify.sendkey or '' }}" autocomplete="off"></label>
+        <label data-field="secret">钉钉加签密钥 (可选)<input name="notify_secret" value="{{ notify.secret or '' }}" autocomplete="off" placeholder="SEC..."></label>
+        <label data-field="host">SMTP 服务器<input name="notify_host" value="{{ notify.host or '' }}" autocomplete="off" placeholder="smtp.qq.com"></label>
+        <label data-field="port">端口<input name="notify_port" value="{{ notify.port or '465' }}" inputmode="numeric" autocomplete="off"></label>
+        <label data-field="user">发件邮箱<input name="notify_user" value="{{ notify.user or '' }}" autocomplete="off" placeholder="name@qq.com"></label>
+        <label data-field="password">邮箱授权码<input type="password" name="notify_password" value="" autocomplete="new-password"
+          placeholder="{{ '已保存, 留空表示不修改' if notify_has_password else '在邮箱后台开启 SMTP 后生成, 不是登录密码' }}"></label>
+        <label data-field="to">收件邮箱<input name="notify_to" value="{{ notify.to or '' }}" autocomplete="off" placeholder="name@example.com"></label>
+      </div>
+    </div>
+  </section>
+  <section class="card form" data-od-id="settings-sync">
+    <div class="card-head"><h2>每日同步</h2><span class="muted small">只读: 登录官网读取申请状态, 不会改动申请; 摇号日 (26–28 日) 19:30 另加查一次, 结果当晚推送</span></div>
+    <div class="form-pad row">
+      <label class="check self-start"><input type="checkbox" name="daily_enabled" {{ 'checked' if daily_sync.enabled }}> 每天自动同步一次申请状态</label>
+      <label>同步时间<input type="time" name="sync_time" value="{{ daily_sync.time }}"></label>
+    </div>
+  </section>
+  <div class="card-actions">
+    <button type="submit" class="btn btn-primary">{{ icon('check') }}保存设置</button>
+    <button type="submit" class="btn" formaction="/settings/notify/test">{{ icon('send') }}保存并发送测试消息</button>
+  </div>
+</form>
+<form method="post" action="/settings/password" class="card form" data-od-id="settings-password">
+  <div class="card-head"><h2>面板口令</h2><span class="muted small">进入这个面板的口令, 与官网账号密码无关; 修改后立即生效</span></div>
+  <div class="form-pad">
+    <div class="row">
+      <label>当前口令<input type="password" name="current" autocomplete="current-password" required></label>
+      <label>新口令<input type="password" name="new" autocomplete="new-password" required minlength="8" placeholder="至少 8 位"></label>
+    </div>
+    <div class="row">
+      <label>再输一次新口令<input type="password" name="confirm" autocomplete="new-password" required minlength="8"></label>
+    </div>
+  </div>
+  <div class="form-foot">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <button type="submit" class="btn">{{ icon('lock') }}更新口令</button>
+  </div>
+</form>
+<section class="card form-pad" data-od-id="settings-about">
+  <h2>运行说明</h2>
+  <dl class="kv">
+    <dt>调度器</dt><dd>{{ '运行中' if scheduler_alive else '未启动 (手动触发仍可用)' }}</dd>
+    <dt>数据位置</dt><dd>全部数据只保存在本机数据目录 (Docker 卷), 不上传任何信息</dd>
+    <dt>凭据保存</dt><dd>官网密码、邮箱授权码均 AES-GCM 加密保存, 页面与日志均不回显</dd>
+    <dt>访问建议</dt><dd>面板有登录口令, 仍建议只在局域网内或反向代理 (HTTPS) 后访问</dd>
+  </dl>
+</section>
+<script>
+// 按所选渠道只显示需要填的字段, 并显示该渠道的填写说明
+(function () {
+  var form = document.getElementById('settings-form');
+  if (!form) return;
+  var fields = JSON.parse(form.getAttribute('data-channel-fields'));
+  var hints = JSON.parse(form.getAttribute('data-channel-hints'));
+  var select = document.getElementById('notify-type');
+  var hint = document.getElementById('channel-hint');
+  function sync() {
+    var wanted = fields[select.value] || [];
+    form.querySelectorAll('[data-field]').forEach(function (el) {
+      el.hidden = wanted.indexOf(el.getAttribute('data-field')) < 0;
+    });
+    hint.textContent = hints[select.value] || '';
+  }
+  select.addEventListener('change', sync);
+  sync();
+})();
+</script>
+{% endblock %}

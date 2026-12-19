@@ -1,0 +1,53 @@
+{#- 账号表单主体: account_form.html (整页) 与 account_detail.html (设置标签页) 共用 -#}
+{% set v = v if v is defined else values %}{#- 详情页用 with v=a 传入, 独立页用 values -#}
+<form method="post" action="{{ '/accounts/new' if mode == 'new' else '/accounts/' ~ a.id }}" class="card form" data-od-id="account-form">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <fieldset>
+    <legend>{{ icon('lock') }} 官网登录</legend>
+    <div class="row">
+      <label>备注名<input name="label" value="{{ v.label or '' }}" placeholder="如: 我的账号" required></label>
+      <label>手机号<input name="phone" value="{{ v.phone or '' }}" inputmode="numeric" pattern="1\d{10}" placeholder="登录手机号" required></label>
+    </div>
+    <label>{{ '官网登录密码' if mode == 'new' else '重设官网登录密码' }}
+      <input type="password" name="password" autocomplete="new-password" {{ 'required' if mode == 'new' }} placeholder="{{ '官网登录密码' if mode == 'new' else '留空则不修改' }}">
+    </label>
+    <p class="muted small">密码只用于登录 apply.jtys.sz.gov.cn, 加密保存在本机; 不会出现在任何页面或日志里。</p>
+  </fieldset>
+  <fieldset>
+    <legend>{{ icon('repeat') }} 重新申请</legend>
+    <div class="row">
+      <label>申请类型
+        <select name="reg_type">
+          {% for r in REG_TYPES %}<option value="{{ r }}" {{ 'selected' if (v.reg_type or 'PTC') == r }}>{{ REG_TYPE_LABEL.get(r, r) }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>身份类型
+        <select name="person_type">
+          <option value="">自动识别 (推荐)</option>
+          {% for code, title in PERSON_TYPES.items() %}<option value="{{ code }}" {{ 'selected' if v.person_type == code }}>{{ title }}</option>{% endfor %}
+        </select>
+      </label>
+    </div>
+    <p class="muted small">重新申请时个人信息 (姓名、证件、驾照、邮箱等) 直接沿用官网表单里已保存的资料, 不需要在这里填写。下面两项可选择性覆盖。</p>
+    <div class="row">
+      <label>在深居住地址 (可选覆盖)<input name="address_override" value="{{ v.address_override or '' }}" placeholder="留空则用官网原资料"></label>
+      <label>邮编 (可选覆盖)<input name="post_code_override" value="{{ v.post_code_override or '' }}" inputmode="numeric" pattern="\d{6}" placeholder="留空则用官网原资料"></label>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>{{ icon('clock') }} 定时</legend>
+    <div class="row row-3">
+      <label>每月几日<input type="number" name="schedule_day" min="1" max="28" value="{{ v.schedule_day or 2 }}"></label>
+      <label>时<input type="number" name="schedule_hour" min="0" max="23" value="{{ v.schedule_hour if v.schedule_hour is not none else 9 }}"></label>
+      <label>分<input type="number" name="schedule_minute" min="0" max="59" value="{{ v.schedule_minute if v.schedule_minute is not none else 30 }}"></label>
+    </div>
+    <p class="muted small">当月 8 日前提交才参加当月摇号, 默认每月 2 日 09:30。定时重提失败会 1 小时后重试, 当天最多 3 次; 官网返回密码错误时立即暂停这个账号的自动任务, 改好密码保存后恢复。
+      {% if daily_sync.enabled %}个人信息每天 {{ daily_sync.time }} 自动同步一次, 摇号日 (26–28 日) 19:30 另加查一次 (可在设置里调整)。{% else %}每日自动同步当前未开启 (可在设置里打开), 可随时在账号页手动同步。{% endif %}</p>
+    {% if mode == 'edit' %}
+    <label class="check"><input type="checkbox" name="enabled" {{ 'checked' if a.enabled }}> 启用自动任务</label>
+    {% endif %}
+  </fieldset>
+  <div class="form-foot">
+    <button type="submit" class="btn btn-primary">{{ icon('check') }}{{ '添加' if mode == 'new' else '保存' }}</button>
+  </div>
+</form>

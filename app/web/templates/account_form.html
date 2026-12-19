@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}{{ '添加账号' if mode == 'new' else '编辑账号' }}{% endblock %}
+{% block heading %}{{ '添加账号' if mode == 'new' else '编辑账号' }}{% endblock %}
+{% block topbar %}<a class="btn" href="{{ '/accounts' if mode == 'new' else '/accounts/' ~ a.id }}">返回</a>{% endblock %}
+{% block content %}
+{% if errors %}<div class="notice notice-err" role="alert"><strong>请修正以下问题:</strong><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+{% include "_account_form.html" %}
+{% endblock %}

@@ -1,0 +1,56 @@
+{#- 页面骨架: 侧边栏 + 顶栏 + 内容区; 宏见 _macros.html -#}
+<!doctype html>
+<html lang="zh-CN" data-zcode-design>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}概览{% endblock %} · 深圳小汽车指标助手</title>
+  <link rel="stylesheet" href="/static/style.css">
+  {% if refresh %}<meta http-equiv="refresh" content="3">{% endif %}
+</head>
+<body>
+<div class="layout" data-od-id="layout">
+  <aside class="sidebar" data-od-id="sidebar">
+    <a class="brand" href="/">{{ icon('car') }}<span>深圳摇号助手</span></a>
+    <nav class="nav" aria-label="主导航">
+      <a href="/" class="{{ 'active' if path == '/' }}">{{ icon('overview') }}<span>概览</span></a>
+      <a href="/accounts" class="{{ 'active' if path.startswith('/accounts') }}">{{ icon('users') }}<span>账号</span></a>
+      <a href="/runs" class="{{ 'active' if path.startswith('/runs') }}">{{ icon('activity') }}<span>运行记录</span></a>
+      <a href="/settings" class="{{ 'active' if path.startswith('/settings') }}">{{ icon('settings') }}<span>设置</span></a>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="sched {{ 'on' if scheduler_alive }}">
+        {{ icon('clock') }}<span>{{ '调度运行中' if scheduler_alive else '调度未启动' }}</span>
+      </div>
+      {% if current %}<div class="sched-current">正在执行: 账号 #{{ current.account_id }} · {{ TASKS[current.task].name }}</div>{% endif %}
+      {% if pending %}<div class="sched-current">排队 {{ pending }} 个</div>{% endif %}
+      {% if login_cooldown %}
+      {% set cd = login_cooldown %}
+      <div class="sched-cooldown">{{ icon('alert') }} 登录冷却至 {{ cd[11:16] }}</div>
+      {% endif %}
+      <form method="post" action="/logout">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <button type="submit" class="linklike">{{ icon('logout') }}<span>退出登录</span></button>
+      </form>
+    </div>
+  </aside>
+  <div class="main">
+    <header class="topbar" data-od-id="topbar">
+      <h1>{% block heading %}概览{% endblock %}</h1>
+      <div class="topbar-actions">{% block topbar %}{% endblock %}</div>
+    </header>
+    <main class="content" data-od-id="content">
+      {{ notice(msg_text, err|default(None)) }}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+<script>
+// 带 data-confirm 的表单 (重提 / 删除) 提交前二次确认
+document.addEventListener('submit', function (e) {
+  var msg = e.target.getAttribute('data-confirm');
+  if (msg && !window.confirm(msg)) e.preventDefault();
+});
+</script>
+</body>
+</html>

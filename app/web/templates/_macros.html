@@ -1,0 +1,18 @@
+{#- 共享宏: 在 app.py 里注册为 Jinja 全局, 所有模板直接调用 -#}
+{% macro icon(n) -%}
+<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{{ ICONS[n]|safe }}</svg>
+{%- endmacro %}
+{% macro badge(state) -%}
+<span class="badge badge-{{ state }}">{{ STATE_LABEL.get(state, state) }}</span>
+{%- endmacro %}
+{% macro run_badge(status) -%}
+<span class="badge badge-{{ 'ok' if status == 'success' else status }}">{{ {'success': '成功', 'skipped': '无需操作', 'blocked': '已拦截', 'error': '出错', 'running': '运行中'}.get(status, status) }}</span>
+{%- endmacro %}
+{#- 宏只能看到全局变量, 看不到页面上下文, 所以提示文案必须当参数传进来 -#}
+{% macro notice(msg_text, err) -%}
+{% if msg_text %}<div class="notice" role="status">{{ msg_text }}</div>{% endif %}
+{% if err %}<div class="notice notice-err" role="alert">{{ err }}</div>{% endif %}
+{%- endmacro %}
+{% macro step_badge(status) -%}
+<span class="badge badge-{{ 'skipped' if status == 'skip' else status }}">{{ {'ok': '完成', 'error': '失败', 'warn': '注意', 'skip': '跳过'}.get(status, status) }}</span>
+{%- endmacro %}

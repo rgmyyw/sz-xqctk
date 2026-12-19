@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN" data-zcode-design>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ '设置管理口令' if request.url.path == '/setup' else '登录' }} · 深圳小汽车指标助手</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="auth">
+  <form method="post" action="{{ request.url.path }}" class="auth-card" data-od-id="auth">
+    <div class="brand brand-lg">{{ icon('car') }}<span>深圳摇号助手</span></div>
+    <h1>{{ '设置管理口令' if request.url.path == '/setup' else '登录面板' }}</h1>
+    <p class="muted">{{ '首次使用, 给面板设一个口令。它只保存在本机数据库里。' if request.url.path == '/setup' else '口令用于进入面板, 与官网账号密码无关。' }}</p>
+    {% if error %}<div class="notice notice-err" role="alert">{{ error }}</div>{% endif %}
+    <label>口令
+      <input type="password" name="password" autocomplete="{{ 'new-password' if request.url.path == '/setup' else 'current-password' }}" required minlength="8" autofocus>
+    </label>
+    {% if request.url.path == '/setup' %}
+    <label>再输一次
+      <input type="password" name="password2" autocomplete="new-password" required minlength="8">
+    </label>
+    {% endif %}
+    <button type="submit" class="btn btn-primary">{{ '保存并进入' if request.url.path == '/setup' else '登录' }}</button>
+  </form>
+</body>
+</html>

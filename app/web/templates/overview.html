@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}概览{% endblock %}
+{% block heading %}概览{% endblock %}
+{% block topbar %}
+<a class="btn" href="/accounts/new">{{ icon('plus') }}添加账号</a>
+{% endblock %}
+{% block content %}
+<section class="kpis" data-od-id="kpis">
+  <div class="card kpi"><div class="kpi-label">账号</div><div class="kpi-value">{{ accounts|length }}</div><div class="kpi-sub">{{ accounts|selectattr('enabled')|list|length }} 个启用</div></div>
+  <div class="card kpi"><div class="kpi-label">状态正常</div><div class="kpi-value">{{ accounts|rejectattr('state', 'in', ['error', 'auth_error', 'blocked', 'running'])|list|length }}</div><div class="kpi-sub">无出错、无拦截</div></div>
+  <div class="card kpi {{ 'kpi-warn' if (n_error or n_blocked) }}"><div class="kpi-label">需要处理</div><div class="kpi-value">{{ n_error + n_blocked }}</div><div class="kpi-sub">{{ n_error }} 个出错 · {{ n_blocked }} 个被拦截</div></div>
+  <div class="card kpi"><div class="kpi-label">下次自动执行</div><div class="kpi-value kpi-time">{{ fmt_dt(next_run) if next_run else '—' }}</div><div class="kpi-sub">每日同步 {{ daily_sync.time if daily_sync and daily_sync.enabled else '已关闭' }}</div></div>
+</section>
+
+<section class="card" data-od-id="accounts">
+  <div class="card-head"><h2>账号</h2><a class="link" href="/accounts">管理</a></div>
+  {% if accounts %}
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>备注</th><th>手机号</th><th>申请状态</th><th>任务状态</th><th>下次执行</th><th>最近同步</th><th class="th-actions">操作</th></tr></thead>
+    <tbody>
+    {% for a in accounts %}
+      <tr>
+        <td class="nowrap"><a class="link strong" href="/accounts/{{ a.id }}">{{ a.label }}</a>{% if not a.enabled %}<span class="tag">已停用</span>{% endif %}</td>
+        <td class="mono">{{ mask_phone(a.phone) }}</td>
+        <td class="wrap-sm col-status">{{ a.state_text or '尚未同步' }}</td>
+        <td>{{ badge(a.state) }}</td>
+        <td class="mono nowrap">{{ next_run_text(a) }}</td>
+        <td class="mono nowrap">{{ fmt_dt(a.last_sync_at) }}</td>
+        <td class="actions">
+          <form method="post" action="/accounts/{{ a.id }}/run"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="task" value="sync"><button class="btn btn-sm" title="只读同步">{{ icon('sync') }}同步</button></form>
+          <form method="post" action="/accounts/{{ a.id }}/run" data-confirm="将对「{{ a.label }}」执行取消并重新申请 (申请正常在途时不会操作)。确定?"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="task" value="reapply"><button class="btn btn-sm btn-primary">{{ icon('repeat') }}重提</button></form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <div class="empty">{{ icon('users') }}<p>还没有账号。添加一个官网账号 (手机号 + 密码) 后, 系统会自动登录读取个人信息和申请状态。</p><a class="btn btn-primary" href="/accounts/new">添加账号</a></div>
+  {% endif %}
+</section>
+
+<div class="grid-2">
+  <section class="card" data-od-id="recent-runs">
+    <div class="card-head"><h2>最近运行</h2><a class="link" href="/runs">全部</a></div>
+    {% if runs %}
+    <ul class="runs-list">
+      {% for r in runs %}
+      <li>
+        <div class="rl-top">
+          <span class="mono muted">{{ fmt_dt(r.started_at)[5:] }}</span>
+          <a class="link" href="/accounts/{{ r.account_id }}">{{ r.account_label }}</a>
+          <span class="muted">·</span>
+          <span>{{ TASKS[r.task].name }}</span>
+          {{ run_badge(r.status) }}
+        </div>
+        {% if r.summary or r.error %}<div class="rl-detail">{{ r.summary or r.error }}</div>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}<div class="empty small">暂无运行记录</div>{% endif %}
+  </section>
+  <section class="card" data-od-id="changes">
+    <div class="card-head"><h2>状态变迁</h2></div>
+    {% if changes %}
+    <ul class="timeline">
+      {% for c in changes %}
+      <li><span class="mono muted">{{ fmt_dt(c.at) }}</span><div>{{ c.old or '首次同步' }} <span class="arrow">→</span> <strong>{{ c.new }}</strong></div><div class="muted small mono">编码 {{ c.code or '—' }}</div></li>
+      {% endfor %}
+    </ul>
+    {% else %}<div class="empty small">暂无状态变化</div>{% endif %}
+  </section>
+</div>
+
+<section class="card" data-od-id="capabilities">
+  <div class="card-head"><h2>能力与规则</h2></div>
+  <div class="grid-3">
+    {% for t in tasks %}
+    <div class="cap">
+      <div class="cap-icon">{{ icon('sync' if t.key == 'sync' else 'repeat') }}</div>
+      <h3>{{ t.name }}</h3>
+      <p>{{ t.description }}</p>
+    </div>
+    {% endfor %}
+    <div class="cap">
+      <div class="cap-icon">{{ icon('shield') }}</div>
+      <h3>安全闸</h3>
+      <p>只有「指标失效 / 审核不通过 / 申请过期」才会取消重提; 申请正常在途、已中签或名下有有效指标时一律不操作。无法识别的状态会被拦截并通知你。</p>
+    </div>
+    <div class="cap">
+      <div class="cap-icon">{{ icon('lock') }}</div>
+      <h3>凭据保护</h3>
+      <p>官网密码 AES-GCM 加密存放在本机数据目录, 面板不回显; 官网返回密码错误就暂停该账号的自动任务 (不拿错误密码反复登录), 站点封禁后自动冷却, 不暴力重试。</p>
+    </div>
+    <div class="cap">
+      <div class="cap-icon">{{ icon('scan') }}</div>
+      <h3>验证码自动识别</h3>
+      <p>登录验证码由本机模型双路识别, 结果一致才提交; 识别不出就换码重来, 登录最多提交 3 次, 不猜测、不刷接口。</p>
+    </div>
+    <div class="cap">
+      <div class="cap-icon">{{ icon('bell') }}</div>
+      <h3>消息通知</h3>
+      <p>重新申请成功或失败、摇号结果 (中签 / 未中签) 和其它申请状态变化、密码错误、被安全闸拦截时, 推送到钉钉、企业微信、邮件、PushPlus、Server酱或 Bark。</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

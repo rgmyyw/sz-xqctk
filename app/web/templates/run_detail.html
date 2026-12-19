@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}运行 #{{ run.id }}{% endblock %}
+{% block heading %}运行 #{{ run.id }}{% endblock %}
+{% block topbar %}<a class="btn" href="/runs?account_id={{ run.account_id }}">返回列表</a>{% endblock %}
+{% block content %}
+<section class="card run-head" data-od-id="run-head">
+  <div class="rh-main">
+    <div class="rh-task">{{ TASKS[run.task].name }}</div>
+    <div class="muted small">
+      <a class="link" href="/accounts/{{ run.account_id }}">{{ run.account_label }}</a>
+      <span class="dot-sep">·</span>{{ TRIGGER_LABEL.get(run.trigger, run.trigger) }}触发
+      <span class="dot-sep">·</span><span class="mono">{{ fmt_dt(run.started_at) }}</span>
+      {% if run.finished_at %}<span class="arrow">→</span><span class="mono">{{ fmt_dt(run.finished_at) }}</span>{% endif %}
+    </div>
+  </div>
+  {{ run_badge(run.status) }}
+</section>
+{% set tone = {'success': 'ok', 'blocked': 'warn', 'skipped': 'skip'}.get(run.status, '') %}
+{% set head = {'success': '结果', 'blocked': '已拦截, 未改动官网申请', 'skipped': '无需操作', 'running': '进行中'}.get(run.status, '说明') %}
+{% if run.summary %}<div class="notice notice-{{ tone }}" role="status"><div><strong>{{ head }}</strong><div>{{ run.summary }}</div></div></div>{% endif %}
+{% if run.error %}<div class="notice notice-err" role="alert"><div><strong>未成功</strong><div>{{ run.error }}</div></div></div>{% endif %}
+<section class="card" data-od-id="run-steps">
+  <div class="card-head"><h2>执行步骤</h2><span class="muted small">按官网请求顺序</span></div>
+  {% if steps %}
+  <ol class="steps">
+    {% for s in steps %}
+    <li class="step step-{{ s.status }}">
+      <span class="step-dot" aria-hidden="true"></span>
+      <div class="step-body">
+        <div class="step-name">{{ s.name }}{{ step_badge(s.status) }}</div>
+        {% if s.detail %}<div class="step-detail">{{ s.detail }}</div>{% endif %}
+      </div>
+      <span class="mono muted small step-time nowrap">{{ s.at[11:19] }}</span>
+    </li>
+    {% endfor %}
+  </ol>
+  {% else %}<div class="empty small">没有步骤记录</div>{% endif %}
+</section>
+{% endblock %}

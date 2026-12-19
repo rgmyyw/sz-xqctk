@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% set base_url = '/accounts/' ~ a.id %}
+{% set running = a.state == 'running' %}
+{% block title %}{{ a.label }}{% endblock %}
+{% block heading %}{{ a.label }}<span class="heading-sub mono">{{ mask_phone(a.phone) }}</span>{% endblock %}
+{% block topbar %}
+<form method="post" action="{{ base_url }}/run"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="task" value="sync"><button class="btn" {{ 'disabled' if running }} title="只读同步, 不会改动官网申请">{{ icon('sync') }}同步申请状态</button></form>
+<form method="post" action="{{ base_url }}/run" data-confirm="将对「{{ a.label }}」执行取消并重新申请 (申请正常在途时不会操作)。确定?"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="task" value="reapply"><button class="btn btn-primary" {{ 'disabled' if running }}>{{ icon('repeat') }}取消并重新申请</button></form>
+{% endblock %}
+{% block content %}
+{% if running %}<div class="notice notice-run">{{ icon('sync') }}任务执行中, 页面每 3 秒自动刷新。</div>{% endif %}
+{% if a.state == 'auth_error' %}
+<div class="notice notice-warn" role="alert">{{ icon('alert') }}官网返回账号或密码错误, 这个账号的自动任务已暂停 (不会再用错误密码尝试登录)。在「设置」标签页更新密码后恢复, 或改好后手动运行一次。</div>
+{% endif %}
+
+<section class="card detail-head" data-od-id="account-head">
+  <div class="dh-main">
+    <div>
+      <div class="dh-label">申请编码</div>
+      <div class="dh-value mono">{{ latest.code if latest and latest.code else '—' }}</div>
+    </div>
+    <div>
+      <div class="dh-label">申请状态</div>
+      <div class="dh-value">{{ latest.status if latest and latest.status else '尚未同步' }}</div>
+      <div class="muted small">{{ latest.title if latest and latest.title else '' }}</div>
+    </div>
+  </div>
+  <div class="dh-side">
+    <div><span class="dh-k">任务</span>{{ badge(a.state) }}<span class="muted small"> {{ a.state_text }}</span></div>
+    <div><span class="dh-k">申请类型</span>{{ REG_TYPE_LABEL.get(a.reg_type, a.reg_type) }}</div>
+    <div><span class="dh-k">身份类型</span>{{ PERSON_TYPES[a.person_type] if a.person_type in PERSON_TYPES else (a.person_type or '自动识别') }}</div>
+    <div><span class="dh-k">定时</span>每月 {{ a.schedule_day }} 日 {{ '%02d:%02d'|format(a.schedule_hour, a.schedule_minute) }}{% if not a.enabled %} <span class="tag">已停用</span>{% endif %}</div>
+    <div><span class="dh-k">下次执行</span><span class="mono">{{ next_run_text(a) }}</span></div>
+    <div><span class="dh-k">最近同步</span><span class="mono">{{ fmt_dt(a.last_sync_at) }}</span></div>
+  </div>
+</section>
+
+<nav class="tabs" aria-label="账号详情">
+  <a href="{{ base_url }}" class="{{ 'active' if tab == 'profile' }}">个人信息</a>
+  <a href="{{ base_url }}?tab=runs" class="{{ 'active' if tab == 'runs' }}">运行记录</a>
+  <a href="{{ base_url }}?tab=changes" class="{{ 'active' if tab == 'changes' }}">状态变迁</a>
+  <a href="{{ base_url }}?tab=settings" class="{{ 'active' if tab == 'settings' }}">设置</a>
+</nav>
+
+{% if tab == 'profile' %}
+  {% if latest %}
+  <div class="grid-2">
+    <section class="card" data-od-id="profile-fields">
+      <div class="card-head"><h2>官网登记信息</h2><span class="muted small">来自官网管理页, 姓名、证件号等按官网原样显示</span></div>
+      <dl class="kv">
+        {% for k, v in latest.fields.items() %}<dt>{{ k }}</dt><dd>{{ v or '—' }}</dd>{% endfor %}
+      </dl>
+    </section>
+    <section class="card" data-od-id="profile-indicators">
+      <div class="card-head"><h2>指标记录</h2></div>
+      {% if latest.indicators %}
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th>指标编号</th><th>有效期限</th><th>状态</th><th>操作</th></tr></thead>
+        <tbody>{% for i in latest.indicators %}<tr><td class="mono">{{ i.code }}</td><td class="mono">{{ i.date }}</td><td>{{ i.status }}</td><td>{{ i.action }}</td></tr>{% endfor %}</tbody>
+      </table>
+      </div>
+      {% else %}<div class="empty small">名下暂无指标记录</div>{% endif %}
+    </section>
+  </div>
+  {% else %}
+  <section class="card"><div class="empty">{{ icon('file') }}<p>还没有从官网读取过信息。点右上角「同步申请状态」登录官网读取个人信息和申请状态 (只读, 不会改动申请)。</p></div></section>
+  {% endif %}
+
+{% elif tab == 'runs' %}
+  <section class="card" data-od-id="account-runs">
+    <div class="card-head"><h2>运行记录</h2><a class="link" href="/runs?account_id={{ a.id }}">在运行记录中查看</a></div>
+    {% if runs %}
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>时间</th><th>任务</th><th>触发</th><th>结果</th><th>说明</th><th class="th-actions">详情</th></tr></thead>
+      <tbody>
+      {% for r in runs %}
+        <tr><td class="mono">{{ fmt_dt(r.started_at) }}</td><td>{{ TASKS[r.task].name }}</td><td>{{ TRIGGER_LABEL.get(r.trigger, r.trigger) }}</td><td>{{ run_badge(r.status) }}</td><td class="wrap-sm">{{ r.error or r.summary }}</td><td class="th-actions"><a class="link" href="/runs/{{ r.id }}">查看</a></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {% else %}<div class="empty small">还没有运行记录</div>{% endif %}
+  </section>
+
+{% elif tab == 'changes' %}
+  <div class="grid-2">
+    <section class="card" data-od-id="status-changes">
+      <div class="card-head"><h2>状态变迁</h2><span class="muted small">状态变化时会推送通知</span></div>
+      {% if changes %}
+      <ul class="timeline">
+        {% for c in changes %}
+        <li><div><span class="muted">{{ c.old or '首次记录' }}</span> <span class="arrow">→</span> <strong>{{ c.new }}</strong></div><div class="muted small mono">{{ fmt_dt(c.at) }} · 编码 {{ c.code or '—' }}</div></li>
+        {% endfor %}
+      </ul>
+      {% else %}<div class="empty small">申请状态还没有变化过</div>{% endif %}
+    </section>
+    <section class="card" data-od-id="snapshots">
+      <div class="card-head"><h2>同步历史</h2><span class="muted small">每次同步留存一份快照</span></div>
+      {% if snapshots %}
+      <table>
+        <thead><tr><th>时间</th><th>申请编码</th><th>申请状态</th></tr></thead>
+        <tbody>{% for s in snapshots %}<tr><td class="mono">{{ fmt_dt(s.taken_at) }}</td><td class="mono">{{ s.data.code or '—' }}</td><td class="wrap-sm">{{ s.data.status or '—' }}</td></tr>{% endfor %}</tbody>
+      </table>
+      {% else %}<div class="empty small">还没有同步快照</div>{% endif %}
+    </section>
+  </div>
+
+{% else %}
+  {% with v=a, mode='edit' %}{% include "_account_form.html" %}{% endwith %}
+  <section class="card card-danger" data-od-id="account-delete">
+    <div class="form-pad">
+      <h2>删除账号</h2>
+      <p class="muted small">删除后本机保存的密码、快照和运行记录一并清除, 不影响官网上的申请本身。</p>
+      <form method="post" action="{{ base_url }}/delete" data-confirm="确定删除「{{ a.label }}」? 本机的密码、快照和运行记录会一并删除, 不可恢复。"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn btn-danger">{{ icon('trash') }}删除账号</button></form>
+    </div>
+  </section>
+{% endif %}
+{% endblock %}

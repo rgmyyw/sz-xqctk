@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}运行记录{% endblock %}
+{% block heading %}运行记录{% endblock %}
+{% block content %}
+<section class="card" data-od-id="runs">
+  <div class="card-head">
+    <h2>{{ '全部运行' if account_id is none else '按账号筛选' }}</h2>
+    <form method="get" action="/runs" class="filter">
+      <label class="sr-only" for="filter-account">按账号筛选</label>
+      <select name="account_id" id="filter-account" onchange="this.form.submit()">
+        <option value="">全部账号</option>
+        {% for a in accounts %}<option value="{{ a.id }}" {{ 'selected' if account_id == a.id }}>{{ a.label }}</option>{% endfor %}
+      </select>
+      <noscript><button class="btn btn-sm">筛选</button></noscript>
+    </form>
+  </div>
+  {% if runs %}
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>开始时间</th><th>账号</th><th>任务</th><th>触发</th><th>结果</th><th>说明</th><th class="th-actions">详情</th></tr></thead>
+    <tbody>
+    {% for r in runs %}
+      <tr>
+        <td class="mono">{{ fmt_dt(r.started_at) }}</td>
+        <td><a class="link" href="/accounts/{{ r.account_id }}">{{ r.account_label }}</a></td>
+        <td>{{ TASKS[r.task].name }}</td>
+        <td>{{ TRIGGER_LABEL.get(r.trigger, r.trigger) }}</td>
+        <td>{{ run_badge(r.status) }}</td>
+        <td class="wrap-sm col-status">{{ r.error or r.summary or '—' }}</td>
+        <td class="th-actions"><a class="link" href="/runs/{{ r.id }}">查看</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <div class="empty">{{ icon('activity') }}<p>还没有运行记录。添加账号后先在账号页点「同步申请状态」确认能登录并读到资料, 之后按定时自动执行。</p><a class="btn" href="/">回到概览</a></div>
+  {% endif %}
+</section>
+{% endblock %}
