@@ -1,0 +1,1338 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+
+
+
+
+
+
+
+
+
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+<meta name="robots" content="noindex,nofollow" />
+<meta name="robots" content="noarchive" />
+<title>深圳市小汽车增量调控管理信息系统--个人增量指标申请（非本市户籍人员或持有深圳市有效居住证）</title>
+<link href="/apply/css/public_main.css" rel="stylesheet" type="text/css" />
+<!--[if IE 6]>
+    <script type="text/javascript" src="/apply/front/js/DD_belatedPNG_0.0.8a.js"></script>
+    <script type="text/javascript">
+    DD_belatedPNG.fix('img,.header_left,.header_right,.subbg_t,.step1on,.step2on,.step3on,.step4on,.step1,.step2,.step3,.step4');
+    </script>
+<![endif]-->
+<script src="/apply/js/jquery/jquery.tjall.js" type="text/javascript"></script>
+<link rel="stylesheet" href="/apply/css/mopTip.css" type="text/css" />
+<script type="text/javascript" src="/apply/js/jquery/jquery.mopTip.js"></script>
+<script type="text/javascript" src="/apply/js/jquery/jquery.pngFix.js"></script>
+<script language="javascript" src="/apply/js/datepicker/WdatePicker.js" defer="defer"></script>
+<script src="/apply/js/person.js" type="text/javascript"></script>
+<script type="text/javascript" src="/apply/js/prompt/ymPrompt.js"></script>
+<link rel="stylesheet" id='skin' type="text/css" href="/apply/js/prompt/skin/qq/ymPrompt.css" />
+<link rel="shortcut icon" href="/apply/images/favicon.ico" />
+	<link rel="stylesheet" id='skin' type="text/css" href="/apply/js/prompt/skin/qq/ymPrompt.css" />
+	<script type="text/javascript" src="/apply/js/prompt/ymPrompt.js"></script>
+<script>
+$(function(){ 
+	$.ajaxSetup ({ cache: false});
+	
+	var applyValidate = $("#applyForm").validate({
+		rules: {
+			day:{less18:true},
+			residenceCard:{pageRequired:true},
+			driverIdType:{pageRequired:true},
+			driverIdCode:{pageRequired:true,maxlength:20},
+			driverId:{pageRequired:true,driverId:true,maxlength:15},
+			carType:{pageRequired:true},
+			localDriverId:{pageRequired:true},
+			noCar:{pageRequired:true},
+			idType:{pageRequired:true},
+			idCode:{pageRequired:true,idCode:true,maxlength:18,idCodeLess18:true},
+			name:{pageRequired:true,maxlength:15,chineseName:true},
+			male:{pageRequired:true},
+			email:{email:true,maxlength:40},
+			tel:{phone:true},
+			hasSs:{pageRequired:true},
+			address:{pageRequired:true,maxlength:80},
+			postCode:{pageRequired:true,zipcode:true},
+			mobile:{pageRequired:true,mobile:true},
+			randomCode:{pageRequired:true,digits:true,minlength:6,maxlength:6},
+			sequenceCode:{pageRequired:true,minlength:4,maxlength:4,digits:true},
+			regType:{pageRequired:true},
+			insureDept:{pageRequired:true},
+			specialBallot:{pageRequired:true}
+		},
+		submitHandler: function(form){
+			$.tjAjaxForm(form,{
+				before:submitBefore,
+				after:submitAfter,
+				success:function(){
+					window.location="/apply/app/login/person/manage";
+				}
+			});
+		}
+	});
+	$("#grayButton").hide();
+	var inBlackList = false;
+	$("#secondButton").click(function(){
+		$.trimAllWhite();
+		if($("input[name='hasSs']:checked").val() == 'false'){
+			alert('您的申请条件不符合“《深圳市小汽车增量调控管理实施细则》”');
+			return false;
+		}
+		
+		if(applyValidate.form()){
+			if(confirmInfo()){
+				$("div[id^=sf]").hide();
+				$("#sf2").show();
+				currentPage = 2;
+				}
+		}
+		return false;
+	});
+	$("#thirdButton").click(function(){
+		$.trimAllWhite();
+		if(!confirm('您确认信息填写无误吗？'))
+			return false;
+		if(applyValidate.form()){
+			$("div[id^=sf]").hide();
+			$("#sf3").show();
+			$("#step2").attr("class","step2");
+			$("#step3").attr("class","step3on");
+			currentPage = 3;
+		}
+		return false;
+	});
+	$(".preButton").click(function(){
+		currentPage -= 1;
+		$("div[id^=sf]").hide();
+		$("#sf"+currentPage).show();
+		$("#step2").attr("class","step2on");
+		$("#step3").attr("class","step3");
+		
+	});
+	$("input[name='driverIdType']").click(function(){
+		var theVal = $(this).val();
+		if(theVal == 'A'){
+			$("#driverIdCode").val($("#idCode").val());
+			$("#driverIdCode").rules("add",{idCode:true});
+		}else{
+			$("#driverIdCode").rules("remove","idCode");
+		}
+		applyValidate.element( "#driverIdCode" );
+	});
+	$("#idCode").bind("keyup",toUpcase);
+	$("#driverIdCode").bind("keyup",toUpcase);
+	
+	 $("#name").val('张三丰');
+	 $("input[name='regType'][value='']").attr("checked",true);
+	 $("input[name='male'][value='MALE']").attr("checked",true);
+	 $("#year").val('1990');
+	 $("#month").val('01');
+	 $("#day").val('01');
+	 $("#idCode").val('110101199001011234');
+	 $("input[name='driverIdType'][value='A']").attr("checked",true);
+	 $("#driverIdCode").val('110101199001011234');
+	 $("#driverId").val('110109012345');
+	 $("input[name='localDriverId'][value='true']").attr("checked",true);
+	 $("input[name='noCar'][value='true']").attr("checked",true);
+	 $("#email").val('test001@example.com');
+	 $("#address").val('北京市朝阳区测试路1号2单元303');
+	 $("#postCode").val('200000');
+	 $("#tel").val('');
+	 var carTypeStr="C2";
+	 var carTypeList=carTypeStr.split(",");
+	 $("input[name='carType']").each(function(){
+		 if($.inArray($(this).val(),carTypeList)> -1){
+			 $(this).attr("checked",true);
+			 changeCarType.call(this);
+		 }
+	 });
+	 
+	 var applyClick = 0;
+		$('#applyButton').click(function(){
+			applyClick ++;
+			if(confirm('您确认要提交申请吗？')){				
+				if(applyClick >=10){
+					alert("您提交太频繁了,将跳转到首页");
+					window.location="http://xqctk.jtys.sz.gov.cn/";
+					return false;
+				}
+				$.trimAllWhite();
+				$('#applyForm').submit();
+				return false;
+			}
+		});
+		$("#telTr").show();
+		
+		$("#residenceCard").click(function(){
+			  ymPrompt.win({message:'/apply/app/increment/person/zzz/hobo_temp',width:700,height:580,title:'温馨提示',iframe:true,fixPosition:true,dragOut:false});
+		});
+		
+		$("#rb2TsBtn").mopTip({'w':500,'h':300,'style':"overClick",'get':"#rb2Ts"});//2021.4.20 社保提示信息
+		
+		$("input[name='regType']").click(function(){
+			var redio=$("input[name='regType']:checked").val();
+			
+			if(redio == 'XNY' || redio == 'CDD'){
+				$("#hasSsTr").css("display", "none");//2020.6.12 将社保隐藏noCarTr
+				//$("#noCarTr").hide();
+			}
+			else{
+				$("#hasSsTr").css("display", "");
+				//$("#noCarTr").show();
+			
+			if(redio != null && redio != ''){
+				$("#remark").html("");
+				$("<br /><span style='color: red;'>(备注：“没有车”是指本人名下没有在本市注册的小汽车)</span>").appendTo("#remark");	
+			}
+			}
+			if(redio == 'PTC'){
+                $(".special_ballot").show();
+            }else{
+                $(".special_ballot").hide();
+            }
+		});
+		
+		//2024.01.01取消放宽混动
+		/* $("input[name='noCar']").live('click', function(){
+			var noCarVal=$("input[name='noCar']:checked").val();
+			var regVal=$("input[name='regType']:checked").val();
+			if(noCarVal == 'false' && regVal=='XNY'){
+				
+					ymPrompt.win({message:'/apply/app/increment/person/hdApply',width:1010,height:673,title:'温馨提示',iframe:true,dragOut:false});
+				}
+			
+		});
+		
+		$(".ymPrompt_close").live('click', function(){
+			$("input[name='noCar']:checked").prop('checked', false);
+		}); */
+		
+
+		
+});
+function closeYmPrompt(){
+	ymPrompt.doHandler("close");
+}
+ </script>
+</head>
+<body>
+	
+<!-- top start-->
+<div class="">
+	<!--top开始-->
+    <div class="i_topw">
+        <div class="i_top">
+            <div class="i_logo1" style="padding-top:23px;padding-left:20px;"><a href="#"><img src="/apply/images/zw/logo-x.png" alt="" height="35" width="35"/></a></div>
+            <div class="i_logo2" ><a href="http://www.gdzwfw.gov.cn/portal/index" style="font-size: 22px;" >广东政务服务网</a></div>
+            
+
+        </div>
+	</div>
+<!-- top end-->
+
+<div class="subbg_t"></div>
+
+
+
+	<form action="/apply/app/login/person/zzz/reapply"
+		name="applyForm" id="applyForm" method="post">
+		<input type="hidden" name="birthday" id="birthday" value="" />
+		 <input type="hidden" name="personType" id="personType" value="ZZZ" /> 
+		 <input type="hidden" name="idType" id="idType" value="JMSFZ" />
+	<div class="subbg">
+	
+	<div id="sf1">
+	<div id="toppic2">
+		<ul>
+			<li class="step1"></li>
+			<li id="step2" class="step2on"></li>
+			<li id="step3" class="step3"></li>
+			<li class="step4"></li>
+		</ul>
+	</div>
+		<!-- content start-->
+		<div class="content">
+			<!-- 当前位置 start-->
+			<dl class="place">
+				<dd class="float_left">个人增量指标申请(非本市户籍人员或持有深圳市有效居住证)</dd>
+				 
+<dt class="float_right"><a href="http://xqctk.jtys.sz.gov.cn//grsqlc" class="link_orange">申请流程</a>|<a href="http://xqctk.jtys.sz.gov.cn//bszn/index.html" class="link_orange">办事指南</a>|
+<a href="https://tyrz.gd.gov.cn/_tif_sso_logout_/?redirect_uri=https://www.gdzwfw.gov.cn" class="link_orange">返回首页</a></dt>
+			</dl>
+			<!-- 当前位置end-->
+
+			<!-- 第一个页面start-->
+
+			<div class="main_content">
+				<div class="main_content_bg position_relative">
+						<table width="100%" border="0" cellspacing="0" cellpadding="0">
+							<tr>
+								<td>
+									<table width="90%" border="0" align="center" cellpadding="0"
+										cellspacing="0" class="ge2_content">
+										<tr>
+											<td class="table_left">申请人姓名：</td>
+											<td><input type="text" name="name" id="name" data-page="1"
+												style="width: 200px; line-height: 40px; height: 40px; font-size: 36px; font-family: 黑体" />
+												<div class="bexplain">
+													<div class="bpen"></div>
+													<div class="bptop"></div>
+													<div class="bpg">（必须是汉字，如果姓名中间有·的输入·，含生僻字的请到服务窗口办理）</div>
+													<div class="bpbottom"></div>
+												</div>
+											</td>
+										</tr>
+										
+										
+
+
+
+
+
+
+
+
+
+
+ <tr>
+	  <td class="table_left">申请类型：</td>
+	<td>
+		
+			<input type="radio" name="regType" autocomplete="off" value="CDD" data-page="1" id="CDDLable"/><label for="CDDLable">纯电动小汽车</label>
+		
+			<input type="radio" name="regType" autocomplete="off" value="PTC" data-page="1" id="PTCLable"/><label for="PTCLable">普通小汽车摇号</label>
+		
+			<input type="radio" name="regType" autocomplete="off" value="JJC" data-page="1" id="JJCLable"/><label for="JJCLable">普通小汽车竞价</label>
+		
+			<input type="radio" name="regType" autocomplete="off" value="XNY" data-page="1" id="XNYLable"/><label for="XNYLable">混动小汽车</label>
+		
+	<label for="regType" class="error" style="display: none">&nbsp;<img src='/apply/images/validator/check_n.gif' width="16px" height="16px"/>&nbsp;<font color='red'>必填项</font></label>
+	</td>
+</tr>
+
+
+										
+
+
+
+
+
+
+
+
+
+
+<tr>
+	   <td class="table_left">性&nbsp;&nbsp;&nbsp;&nbsp;别：</td>
+	<td>
+		<input name="male" type="radio" value="MALE" class="checkbox" data-page="1"/><label id="MALELable">男</label>&nbsp;<input name="male" type="radio" value="FEMALE" class="checkbox"/><label id="FEMALELable">女</label>
+	<label for="male" class="error" style="display: none">&nbsp;<img src='/apply/images/validator/check_n.gif' width=16 height=16/>&nbsp;<font color='red'/>必填项</font></label>
+	</td>
+</tr>
+										<tr>
+											<td class="table_left">证件类型：</td>
+											<td>居民身份证</td>
+										</tr>
+										<tr>
+											<td class="table_left">证件号码：</td>
+											<td><input name="idCode" id="idCode" type="text" data-page="1" readonly
+												style="width: 400px; line-height: 40px; height: 40px; font-size: 36px; font-family: 黑体" />
+											</td>
+										</tr>
+										
+
+
+
+
+
+
+
+
+
+
+<tr>
+    <td class="table_left">出生日期：</td>
+	<td>
+		
+	   <select name="year" id="year" class="selectw1">
+		
+			<option value="1900"  >1900</option>
+		
+			<option value="1901"  >1901</option>
+		
+			<option value="1902"  >1902</option>
+		
+			<option value="1903"  >1903</option>
+		
+			<option value="1904"  >1904</option>
+		
+			<option value="1905"  >1905</option>
+		
+			<option value="1906"  >1906</option>
+		
+			<option value="1907"  >1907</option>
+		
+			<option value="1908"  >1908</option>
+		
+			<option value="1909"  >1909</option>
+		
+			<option value="1910"  >1910</option>
+		
+			<option value="1911"  >1911</option>
+		
+			<option value="1912"  >1912</option>
+		
+			<option value="1913"  >1913</option>
+		
+			<option value="1914"  >1914</option>
+		
+			<option value="1915"  >1915</option>
+		
+			<option value="1916"  >1916</option>
+		
+			<option value="1917"  >1917</option>
+		
+			<option value="1918"  >1918</option>
+		
+			<option value="1919"  >1919</option>
+		
+			<option value="1920"  >1920</option>
+		
+			<option value="1921"  >1921</option>
+		
+			<option value="1922"  >1922</option>
+		
+			<option value="1923"  >1923</option>
+		
+			<option value="1924"  >1924</option>
+		
+			<option value="1925"  >1925</option>
+		
+			<option value="1926"  >1926</option>
+		
+			<option value="1927"  >1927</option>
+		
+			<option value="1928"  >1928</option>
+		
+			<option value="1929"  >1929</option>
+		
+			<option value="1930"  >1930</option>
+		
+			<option value="1931"  >1931</option>
+		
+			<option value="1932"  >1932</option>
+		
+			<option value="1933"  >1933</option>
+		
+			<option value="1934"  >1934</option>
+		
+			<option value="1935"  >1935</option>
+		
+			<option value="1936"  >1936</option>
+		
+			<option value="1937"  >1937</option>
+		
+			<option value="1938"  >1938</option>
+		
+			<option value="1939"  >1939</option>
+		
+			<option value="1940"  >1940</option>
+		
+			<option value="1941"  >1941</option>
+		
+			<option value="1942"  >1942</option>
+		
+			<option value="1943"  >1943</option>
+		
+			<option value="1944"  >1944</option>
+		
+			<option value="1945"  >1945</option>
+		
+			<option value="1946"  >1946</option>
+		
+			<option value="1947"  >1947</option>
+		
+			<option value="1948"  >1948</option>
+		
+			<option value="1949"  >1949</option>
+		
+			<option value="1950"  >1950</option>
+		
+			<option value="1951"  >1951</option>
+		
+			<option value="1952"  >1952</option>
+		
+			<option value="1953"  >1953</option>
+		
+			<option value="1954"  >1954</option>
+		
+			<option value="1955"  >1955</option>
+		
+			<option value="1956"  >1956</option>
+		
+			<option value="1957"  >1957</option>
+		
+			<option value="1958"  >1958</option>
+		
+			<option value="1959"  >1959</option>
+		
+			<option value="1960"  >1960</option>
+		
+			<option value="1961"  >1961</option>
+		
+			<option value="1962"  >1962</option>
+		
+			<option value="1963"  >1963</option>
+		
+			<option value="1964"  >1964</option>
+		
+			<option value="1965"  >1965</option>
+		
+			<option value="1966"  >1966</option>
+		
+			<option value="1967"  >1967</option>
+		
+			<option value="1968"  >1968</option>
+		
+			<option value="1969"  >1969</option>
+		
+			<option value="1970"  >1970</option>
+		
+			<option value="1971"  >1971</option>
+		
+			<option value="1972"  >1972</option>
+		
+			<option value="1973"  >1973</option>
+		
+			<option value="1974"  >1974</option>
+		
+			<option value="1975"  >1975</option>
+		
+			<option value="1976"  >1976</option>
+		
+			<option value="1977"  >1977</option>
+		
+			<option value="1978"  >1978</option>
+		
+			<option value="1979"  >1979</option>
+		
+			<option value="1980"  >1980</option>
+		
+			<option value="1981"  >1981</option>
+		
+			<option value="1982"  >1982</option>
+		
+			<option value="1983"  >1983</option>
+		
+			<option value="1984"  >1984</option>
+		
+			<option value="1985"  >1985</option>
+		
+			<option value="1986"  >1986</option>
+		
+			<option value="1987"  >1987</option>
+		
+			<option value="1988"  >1988</option>
+		
+			<option value="1989"  >1989</option>
+		
+			<option value="1990"  >1990</option>
+		
+			<option value="1991"  >1991</option>
+		
+			<option value="1992"  >1992</option>
+		
+			<option value="1993"  >1993</option>
+		
+			<option value="1994"  >1994</option>
+		
+			<option value="1995"  >1995</option>
+		
+			<option value="1996"  >1996</option>
+		
+			<option value="1997"  >1997</option>
+		
+			<option value="1998"  >1998</option>
+		
+			<option value="1999"  >1999</option>
+		
+			<option value="2000"  >2000</option>
+		
+			<option value="2001"  >2001</option>
+		
+			<option value="2002"  >2002</option>
+		
+			<option value="2003"  >2003</option>
+		
+			<option value="2004"  >2004</option>
+		
+			<option value="2005"  >2005</option>
+		
+			<option value="2006"  >2006</option>
+		
+			<option value="2007"  >2007</option>
+		
+			<option value="2008"  >2008</option>
+		
+			<option value="2009"  >2009</option>
+		
+			<option value="2010"  >2010</option>
+		
+			<option value="2011"  >2011</option>
+		
+			<option value="2012"  >2012</option>
+		
+			<option value="2013"  >2013</option>
+		
+			<option value="2014"  >2014</option>
+		
+			<option value="2015"  >2015</option>
+		
+			<option value="2016"  >2016</option>
+		
+			<option value="2017"  >2017</option>
+		
+			<option value="2018"  >2018</option>
+		
+			<option value="2019"  >2019</option>
+		
+			<option value="2020"  >2020</option>
+		
+			<option value="2021"  >2021</option>
+		
+			<option value="2022"  >2022</option>
+		
+			<option value="2023"  >2023</option>
+		
+			<option value="2024"  >2024</option>
+		
+			<option value="2025"  >2025</option>
+		
+			<option value="2026"  >2026</option>
+		
+			<option value="2027"  >2027</option>
+		
+			<option value="2028"  >2028</option>
+		
+			<option value="2029"  >2029</option>
+		
+			<option value="2030"  >2030</option>
+		
+		</select>年
+		
+		<select name="month" id="month" class="selectw1" >
+			
+				<option value="01" >01</option>
+			
+				<option value="02" >02</option>
+			
+				<option value="03" >03</option>
+			
+				<option value="04" >04</option>
+			
+				<option value="05" >05</option>
+			
+				<option value="06" >06</option>
+			
+				<option value="07" >07</option>
+			
+				<option value="08" >08</option>
+			
+				<option value="09" >09</option>
+			
+				<option value="10" >10</option>
+			
+				<option value="11" >11</option>
+			
+				<option value="12" >12</option>
+			
+		</select>月
+		
+		<select name="day" id="day" class="selectw1">
+		  
+		  	<option value="01">01</option>
+		  
+		  	<option value="02">02</option>
+		  
+		  	<option value="03">03</option>
+		  
+		  	<option value="04">04</option>
+		  
+		  	<option value="05">05</option>
+		  
+		  	<option value="06">06</option>
+		  
+		  	<option value="07">07</option>
+		  
+		  	<option value="08">08</option>
+		  
+		  	<option value="09">09</option>
+		  
+		  	<option value="10">10</option>
+		  
+		  	<option value="11">11</option>
+		  
+		  	<option value="12">12</option>
+		  
+		  	<option value="13">13</option>
+		  
+		  	<option value="14">14</option>
+		  
+		  	<option value="15">15</option>
+		  
+		  	<option value="16">16</option>
+		  
+		  	<option value="17">17</option>
+		  
+		  	<option value="18">18</option>
+		  
+		  	<option value="19">19</option>
+		  
+		  	<option value="20">20</option>
+		  
+		  	<option value="21">21</option>
+		  
+		  	<option value="22">22</option>
+		  
+		  	<option value="23">23</option>
+		  
+		  	<option value="24">24</option>
+		  
+		  	<option value="25">25</option>
+		  
+		  	<option value="26">26</option>
+		  
+		  	<option value="27">27</option>
+		  
+		  	<option value="28">28</option>
+		  
+		
+		<option id="day29" value="29" >29</option>
+		
+		<option id="day30" value="30" >30</option>
+		
+		<option id="day31" value="31" >31</option>
+		
+		</select>日
+		<label for="day"
+			class="error" style="display: none">&nbsp;<img
+				src='/apply/images/validator/check_n.gif' width=16
+				height=16 />&nbsp;<font color='red'></font>
+		</label>
+	</td>
+  </tr>
+										<tr>
+											<td class="table_left">申请驾照时使用的证件类型：</td>
+											<td id="driverIdTypeTd"><input type="radio" data-page="1"
+												name="driverIdType" value="A" class="checkbox" /><label
+												id="ALable">居民身份证</label> <input type="radio"
+												name="driverIdType" value="C" class="checkbox" /><label
+												id="CLable">军官证</label> <input type="radio"
+												name="driverIdType" value="D" class="checkbox" /><label
+												id="DLable">士兵证</label> <input type="radio"
+												name="driverIdType" value="E" class="checkbox" /><label
+												id="ELable">军官离退休证</label> <label for="driverIdType"
+												class="error" style="display: none">&nbsp;<img
+													src='/apply/images/validator/check_n.gif' width="16"
+													height="16" />&nbsp;<font color='red'>必填项</font> </label></td>
+										</tr>
+										
+
+
+
+
+
+
+
+
+
+
+<tr>
+	<td class="table_left">机动车驾驶证登记的证件号码：</td>
+	<td><input type="text" name="driverIdCode" id="driverIdCode"data-page="1" />
+	</td>
+</tr>
+<tr>
+	<td class="table_left">机动车驾驶证档案编号：</td>
+	<td><input type="text" name="driverId" id="driverId"  data-page="1"/>
+		<div class="bexplain">
+			<div class="bpen"></div>
+			<div class="bptop"></div>
+			<div class="bpg">机动车驾驶证档案编号在驾驶证副本</div>
+			<div class="bpbottom"></div>
+		</div>
+	</td>
+</tr>
+
+ 				   
+
+
+
+
+
+
+
+
+
+
+<tr>
+	<td class="table_left">准驾车型：</td>
+	<td>
+		<table width="100%" border="0" cellspacing="0" cellpadding="0"
+			class="table_boder0">
+			<tr>
+				<td style="border: 0px"><input name="carType" type="checkbox" data-page="1"
+					value="A1" class="checkbox" /><label id="A1Lable">大型客车（A1）</label>
+				</td>
+				<td style="border: 0px"><input name="carType" type="checkbox"
+					value="A2" class="checkbox" /><label id="A2Lable">牵引车（A2）</label>
+				</td>
+				<td style="border: 0px"><input name="carType" type="checkbox"
+					value="A3" class="checkbox A1" /><label id="A3Lable">城市公交车（A3）</label>
+				</td>
+			</tr>
+			<tr>
+				<td style="border: 0px"><input name="carType" type="checkbox"
+					value="B1" class="checkbox A1 A2" /><label id="B1Lable">中型客车（B1）</label>
+				</td>
+				<td style="border: 0px"><input name="carType" type="checkbox"
+					value="B2" class="checkbox A1 A2" /><label id="B2Lable">大型货车（B2）</label>
+				</td>
+				<td style="border: 0px">&nbsp;</td>
+			</tr>
+			<tr>
+				<td style="border: 0px"><input name="carType" type="checkbox"
+					value="C1" class="checkbox A1 A2 A3 B1 B2" /><label id="C1Lable">小型汽车（C1）</label>
+				</td>
+				<td style="border: 0px"><input name="carType" type="checkbox"
+					value="C2" class="checkbox A1 A2 A3 B1 B2 C1" /><label id="C2Lable">小型自动挡汽车（C2）</label>
+				</td>
+				<td style="border: 0px"><input name="carType" type="checkbox"
+					value="C3" class="checkbox A1 A2 A3 B1 B2 C1" /><label id="C3Lable">低速载货汽车（C3）</label>
+				</td>
+			</tr>
+			<tr>
+				<td style="border: 0px"><input name="carType" type="checkbox"
+					value="C4" class="checkbox A1 A2 A3 B1 B2 C1 C3" /><label
+					id="C4Lable">三轮汽车（C4）</label>
+				</td>
+				<td style="border: 0px" colspan="2"><input name="carType"
+					type="checkbox" value="C5" class="checkbox" /><label id="C5Lable">残疾人专用小型自动挡载客汽车（C5）</label>
+				</td>
+			</tr>
+			<tr>
+				<td style="border: 0px" colspan="2"><input name="carType"
+					type="checkbox" value="C6" class="checkbox" /><label id="C6Lable">轻型牵引挂车（C6）</label>
+				</td>
+			</tr>
+			<tr>
+				<td style="border: 0px"><input name="carType" type="checkbox"
+					value="D" class="checkbox" /><label id="DLable">普通三轮摩托车（D）</label>
+				</td>
+				<td style="border: 0px"><input name="carType" type="checkbox"
+					value="E" class="checkbox D" /><label id="ELable">普通两轮摩托车（E）</label>
+				</td>
+				<td style="border: 0px"><input name="carType" type="checkbox"
+					value="F" class="checkbox D E" /><label id="FLable">轻便摩托车（F）</label>
+				</td>
+			</tr>
+			<tr>
+				<td style="border: 0px"><input name="carType" type="checkbox"
+					value="M" class="checkbox A1 A2 B1 B2" /><label id="MLable">轮式自行机械车（M）</label>
+				</td>
+				<td style="border: 0px"><dl>
+						<dd></dd>
+						<dd>
+							<input name="carType" type="checkbox" value="N" class="checkbox" /><label
+								id="NLable">无轨电车（N）</label>
+						</dd>
+					</dl></td>
+				<td style="border: 0px"><input name="carType" type="checkbox"
+					value="P" class="checkbox" /><label id="PLable">有轨电车（P）</label>
+				</td>
+			</tr>
+			<tr>
+				<td style="border: 0px"><label for="carType" class="error"
+					style="display: none">&nbsp;<img
+						src='/apply/images/validator/check_n.gif' width=16 height=16 />&nbsp;<font
+						color='red'>必填项</font>
+				</label>
+				</td>
+			</tr>
+		</table></td>
+</tr>
+
+ 				   
+
+
+
+
+
+
+
+
+
+
+
+<tr>
+	<td class="table_left">是否本地驾驶证：</td>
+	<td><input name="localDriverId" class="checkbox" type="radio" data-page="1"
+		value="true" /><label id="trueLable">是</label> <input
+		name="localDriverId" class="checkbox" type="radio" value="false" /><label
+		id="falseLable">否</label> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font
+		color='orange'>（请按实际情况填写，以便交管部门核实）</font> <label for="localDriverId"
+		class="error" style="display: none">&nbsp;<img
+			src='/apply/images/validator/check_n.gif' width=16 height=16 />&nbsp;<font
+			color='red'>必填项</font>
+	</label></td>
+</tr>
+
+ 				   
+
+
+
+
+
+
+
+
+
+
+<tr id="noCarTr">                       
+	<td class="table_left" id="noCarTd">本人名下是否有在本市登记的小汽车：</td>
+	<td><div>
+		<div id="nocarDiv" style="float: left;">
+		<!-- 
+		<script>
+			var type = $("input[name=regType]").val();
+			alert(type);
+			if(type=='XNY'){
+				 html = '';
+				 html+='<input name="noCar" type="radio" value="true" data-page="1" class="checkbox"  /><label>名下没有车或者仅有一辆车</label>&nbsp;&nbsp;&nbsp;&nbsp'
+				 html+='<input name="noCar" type="radio" value="false" data-page="1" class="checkbox" onclick="alert(\'您的申请条件不符合“《深圳市小汽车增量调控管理实施细则》”\');" /><label>名下多于1辆车</label>&nbsp;&nbsp;&nbsp;&nbsp';
+				document.write(html);
+			}
+			else{
+				 html='';
+				 html+='<input name="noCar" type="radio" value="true" class="checkbox" /><label>否</label>&nbsp;&nbsp;&nbsp;&nbsp';
+				 html+='<input name="noCar" type="radio" value="false" data-page="1" class="checkbox" onclick="alert(\'您的申请条件不符合“《深圳市小汽车增量调控管理实施细则》”\');" /><label>是</label>&nbsp;&nbsp;&nbsp;&nbsp';
+				 document.write(html);
+			}
+		</script> -->
+		<input name="noCar" type="radio" value="true" class="checkbox"/><label>否</label><!-- checked="checked"  6月12日放款政策加入-->
+		<input name="noCar" type="radio" value="false" data-page="1"
+		class="checkbox" onclick="alert('您的申请条件不符合“《深圳市小汽车增量调控管理实施细则》!”');" /><label>是</label>
+		</div>
+		</div>
+		<div id="remark"></div>
+		<label for="noCar" class="error" style="display: none">&nbsp;<img
+			src='/apply/images/validator/check_n.gif' width=16 height=16 />&nbsp;<font
+			color='red'>必填项</font>
+	</label>
+	
+	</td>
+</tr>
+										<tr id="hasSsTr">
+											<td class="table_left">最近连续两年以上在本市缴纳(含补缴)基本医疗保险：</td>
+											<td><input name="hasSs" id="hasSs" type="radio" data-page="1"
+												class="checkbox" value="true" checked="checked" /><label
+												id="trueLable">是</label> <input name="hasSs" id="hasSs"
+												type="radio" class="checkbox" value="false"
+												onclick="alert('您的申请条件不符合“《深圳市小汽车增量调控管理实施细则》”');" /><label
+												id="falseLable">否</label><br/>
+												<span style="color:orange;">注意：申请人提交申请前需先确认基本医疗保险缴纳最近连续月数是否达到24个月。请以深圳市社会保险基金管理局官网的个人社保网上服务系统、微信公众号“深圳人社”“深圳社保”、社保自助终端等官方渠道查询结果为准。（勿以银行扣款记录为依据，银行扣款时间与完成社保缴费时间存在时间差，且无法确定是否属于补缴。）<span class="bold" >如有疑问请参看<a href="#none" style="text-decoration: underline;color: orange"id="rb2TsBtn">《常见问题解答》</a>。</span></span> 
+												 <label for="hasSs" class="error"
+												style="display: none">&nbsp;<img src='/apply/images/validator/check_n.gif' width="16"
+													height="16"/>&nbsp;<font color='red'>必填项</font>
+											</label> </td>
+										</tr>
+										
+											
+
+
+
+
+
+
+
+
+
+
+<tr>
+	<td class="table_left">电子邮箱：</td>
+	<td><input type="text" name="email" id="email" />
+	</td>
+</tr>
+										<tr>
+											<td class="table_left">在深居住地址：</td>
+											<td><input type="text" name="address" id="address" data-page="1"
+												style="width: 300px" /></td>
+										</tr>
+										
+
+
+
+
+
+
+
+
+
+
+<tr>
+	<td class="table_left">邮&nbsp;&nbsp;&nbsp;&nbsp;编：</td>
+	<td><input type="text" name="postCode" id="postCode" data-page="1"
+		style="width: 100px" /></td>
+</tr>
+										
+
+
+
+
+
+
+
+
+
+
+<tr>
+	<td class="table_left">固定电话：</td>
+	<td><input type="text" name="tel" id="tel" />
+		<div class="bexplain" style="width: 200px">
+			<div class="bpen"></div>
+			<div class="bptop"></div>
+			<div class="bpg">（格式:0755-88888888-9999）</div>
+			<div class="bpbottom"></div>
+		</div>
+	</td>
+</tr>
+
+	<tr>
+		<td class="table_left">随机顺序码：</td>
+		<td>
+		<input name="sequenceCode" id="sequenceCode" style="background-color: #eeeeee; border: 0px; width: 100px" readonly="readonly" type="text" data-page="1" />
+		<a href="#none" id="randCode" class="link_orange" style="text-decoration: underline;">点击获取顺序码，最多三次</a>
+		</td>
+	</tr>
+
+
+										 
+ 
+
+
+
+
+
+
+
+
+
+<tr>
+  <td colspan="4" ><span class="f_orange" style="line-height:30px;">常规增量指标摇号提示：<br/>
+  1、申请人在本系统注册登记的账户是深圳市小汽车指标调控管理中心对小汽车指标申请审核结果、摇号中签及其它业务申请办理结果的唯一指定送达渠道，深圳市小汽车指标调控管理中心每月23日在本系统公布审核结果，审核结果同时发送至申请人在本系统注册登记的账户，申请人可自行登录查询，申请人未及时查询的，相应法律后果由申请人自行承担。<br/>
+  2、审核结果为不合格的，如果申请人对审核结果有异议，可自公布之日起5个工作日内向相应的信息审核部门提交复核申请；逾期未提出的，视为无异议。<br/>
+  3、深圳市小汽车指标调控管理中心将于每月25日随机抽取申请人代表，参与26日(非工作日顺延)现场摇号活动，确保小汽车摇号工作的公开、公平、公正。<br/>
+4、参加摇号的申请人可在摇号当日下午6点后，登录账户查询摇号结果。中签情况以系统公布结果为准。<br/>
+5、申请人或单位获取指标后，办理车辆登记时，还应符合《机动车登记规定》等法律法规规定。<br/>
+6、名下有一个有效未使用指标或者有效的更新资格视为名下有一辆车。<br/>
+</span></td>
+</tr>
+
+
+
+									</table></td>
+							</tr>
+							<tr>
+								<td>&nbsp;</td>
+							</tr>
+							<tr>
+								<td align="center">
+									<table width="30%" style="height:40px" border="0" align="center"
+										cellpadding="0" cellspacing="0">
+										<tr>
+											<td><a
+												href="/apply/app/login/person/manage"><img
+													alt="上一步" src="/apply/images/an_back.png"
+													border="0" /> </a>
+											</td>
+											<td><a href="#none"><img
+													src="/apply/images/an_next.png" id="secondButton"
+													alt="下一步" border="0" /> </a></td>
+										</tr>
+									</table></td>
+							</tr>
+						</table>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<div id="sf2"  style="display: none">
+			<div id="toppic2">
+				<ul>
+					<li class="step1"></li>
+					<li class="step2on"></li>
+					<li class="step3"></li>
+					<li class="step4"></li>
+				</ul>
+			</div>
+			<!--  流程图结束  -->
+		<div class="content">
+			<!-- 当前位置 start-->
+			<dl class="place">
+			<dd class="float_left">个人增量指标申请(非本市户籍人员或持有深圳市有效居住证)</dd>
+				 
+<dt class="float_right"><a href="http://xqctk.jtys.sz.gov.cn//grsqlc" class="link_orange">申请流程</a>|<a href="http://xqctk.jtys.sz.gov.cn//bszn/index.html" class="link_orange">办事指南</a>|
+<a href="https://tyrz.gd.gov.cn/_tif_sso_logout_/?redirect_uri=https://www.gdzwfw.gov.cn" class="link_orange">返回首页</a></dt>
+			</dl>
+			<!-- 当前位置end-->
+
+			<!-- 第一个页面start-->
+
+			<div class="main_content">
+				<div class="main_content_bg position_relative">
+						<table width="100%" border="0" cellspacing="0" cellpadding="0">
+							<tr>
+								<td>
+									<table border="0" cellspacing="0" cellpadding="0"
+										class="result">
+										<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+
+
+
+
+
+
+
+
+
+
+					  <tr>
+						<td class="wtd1"><span class="blue">申请人姓名：</span><label id="nameLable"></label></td>
+						<td class="wtd1"><span class="blue">性    别：</span> <label id="maleLable"></label></td>
+						<td class="wtd2"><span class="blue">出生日期：</span><label id="birthdayLable"></label></td>
+					  </tr>
+					  <tr>
+						<td colspan="3">
+						<dl>
+							
+							<dd><span class="blue">申请类型：</span><font color="red"><label id="regTypeLable"></label></font></dd>
+							
+						</dl>
+						</td>
+					  </tr>
+			 		 <tr>
+						<td colspan="3">
+						<dl>
+							<dd><span class="blue">证件类型：</span><label id="idTypeLable">居民身份证</label></dd>
+							<dd><span class="blue">证件号码：</span><label id="idCodeLable">110101199001011234</label></dd>
+						</dl>
+						</td>
+					  </tr>
+					 <tr >
+						<td colspan="3">
+						<dl>
+							<!-- 6.12 注释掉下面2行  
+							<dd><span class="blue">最近连续两年以上在本市缴纳(含补缴)基本医疗保险：</span><label id="idCodeLable">是</label></dd>-->
+							<dd><span class="blue" id="noCarSpan">本人名下是否有在本市登记的小汽车：</span><label id="noCarLable"></label></dd>
+						</dl>
+						</td>
+					 </tr>
+					 <tr>
+						<td colspan="3">
+						<dl>
+							<dd><span class="blue">申请驾照时使用的证件类型：</span><label id="driverIdTypeLable">居民身份证</label></dd>
+							<dd><span class="blue">机动车驾驶证证号：</span><label id="driverIdCodeLable"></label></dd>
+						</dl>
+						</td>
+					  </tr>
+					  <tr>
+						<td colspan="3">
+						<dl>
+							<dd><span class="blue">机动车驾驶证档案编号：</span><label id="driverIdLable"></label></dd>
+							<dd><span class="blue">准驾车型：</span><label id="carTypeLable"></label></dd>
+							<dd><span class="blue">是否本地驾照：</span><label id="localDriverIdLable"></label></dd>
+						</dl>
+						</td>
+					  </tr>
+					  
+					 <tr>
+						<td colspan="3">
+						<dl>
+							<dd><span class="blue">电子邮箱：</span><label id="emailLable"></label></dd>
+							<dd><span class="blue">在深居住地址：</span><label id="addressLable"></label></dd>
+							<dd><span class="blue">邮编：</span><label id="postCodeLable"></label></dd>
+							<dd id="telTr"><span class="blue">固定电话：</span><label id="telLable"></label></dd>
+							
+						</dl>
+						</td>
+					  </tr>
+
+										
+									</table></td>
+							</tr>
+							<tr>
+								<td>&nbsp;</td>
+							</tr>
+							<tr>
+								<td align="center">
+									<table width="30%" style="height:40px" border="0" align="center"
+										cellpadding="0" cellspacing="0">
+										<tr>
+											<td><a href="#"><img
+													src="/apply/images/an_pre.png" id="preButton"
+													class="preButton" alt="上一步" 
+													border="0" /> </a>
+											</td>
+											<td><a href="#none" id="applyButton"><img
+													src="/apply/images/an_submit.png" border="0" /> </a> <img id="grayButton"
+												src="/apply/images/an_submit1.png" alt="提交" />
+											</td>
+										</tr>
+									</table></td>
+							</tr>
+						</table>
+					</div>
+				</div>
+			</div>
+		</div>
+		</div>
+	</form>
+	<div class="hidden" style="display: none">
+	<!-- 2021.4.20 社保提示信息 -->
+		  <div id="rb2Ts">
+  <p style="text-align: left;font-size:15px;">&nbsp;&nbsp;&nbsp;&nbsp;<strong>“社保信息审核不通过”常见问题解答</strong><br />
+  &nbsp;&nbsp;&nbsp;&nbsp;<strong>1. 申请人收到审核不通过短信通知，随后申请人在社保局官网查询已有24个月的连续缴纳记录，也无补缴情形。</strong><br />
+  &nbsp;&nbsp;&nbsp;&nbsp;原因:系统以申请人申请时间的缴纳情况作为审核依据，申请人发起申请与收到短信通知之间存在时间差（时间差最长可达一个半月），申请人提交申请之后有新的社保缴费记录产生，不计入在内。操作指引：如申请人参保记录有新增参保记录，新增后刚好满足24个月的，可根据指引重新发起申请，系统会重新审核。<br />
+  &nbsp;&nbsp;&nbsp;&nbsp;<strong>2. 申请人查到银行账号有新社保扣款记录，刚好扣款24个月，立即提交小汽车指标申请，但系统审核不通过。</strong><br />
+  &nbsp;&nbsp;&nbsp;&nbsp;原因：银行扣款时间与完成社保缴费时间存在时间差，银行扣款后还要经行扣款记录回传，社保基金入账等业务环节，只有完成了社保缴费业务且不是补缴的才能计入医疗保险缴费月数。申请前最好先在深圳市社会保险基金管理局官网的个人社保网上服务系统、微信公众号”深圳人社”“深圳社保”、社保自助终端等官方渠道查询确认缴费月数，确认达到24个月后再发起申请。<br />
+  &nbsp;&nbsp;&nbsp;&nbsp;<strong>3. 查询小汽车指标申请，长期显示审核“社保信息审核不通过”。</strong><br />
+  &nbsp;&nbsp;&nbsp;&nbsp;原因：请注意申请时间，可能显示的是历史审核结果。如有新增社保缴纳月数，目前已经满足条件，申请人可重新发起申请。
+  </p>
+     </div>
+  
+</div>
+	
+	<!-- foot start-->
+	<link href="/apply/css/module.css" rel="stylesheet" type="text/css">
+
+<link href="/apply/css/module1.css" rel="stylesheet" type="text/css">
+<script src="/apply/js/jquery/jquery.taiji.all.js" type="text/javascript"></script>
+<script>
+$(function() {
+	$(".tab").click(function(){
+		$(".tab").next().hide();
+		$(this).next().show();
+	});
+	$(".tip").mouseover(function(){
+		$(".tip").children().hide();
+		$(this).children().toggle();
+	});
+	$(".tip").mouseout(function(){
+		$(".tab").next().hide();
+		$(".tip").children().hide();
+	});
+});
+</script>
+<div class="sub_foot">
+     <!--foot开始-->
+    <div class="foot_w">
+     
+       
+       
+       
+        <div class="foot_c">
+            <div class="foot_d">
+                <div class ="foot_f footer-nav-sitemap">
+                    <div>
+						<p class="foot_g" >网站信息</p>
+					</div>
+                    <!-- <div class ="foot_ga">
+                        <p class="foot_gb" ><a target="_blank" href="http://www.gdzwfw.gov.cn/portal/about-me" class="loc" >网站介绍</a></p>
+                        <p class="foot_gb" ><a target="_blank" href="http://www.gdzwfw.gov.cn/portal/privacy-policy" class="loc" >隐私政策</a></p>
+                        <p class="foot_gb" ><a target="_blank" href="http://www.gdzwfw.gov.cn/portal/suggest/advice" class="loc" >服务建议</a></p>
+                    </div> -->
+					<div class="footer-nav-bd">
+						<a href="http://www.gdzwfw.gov.cn/portal/v2/about-me" target="_blank"  rel="noopener noreferrer" class="footer-nav-link">网站介绍</a>
+						<a href="https://ysx.gdzwfw.gov.cn/yhzx-correct?bizid=30000" target="_blank"  rel="noopener noreferrer" class="footer-nav-link">网站纠错</a>
+						<a href="http://www.gdzwfw.gov.cn/portal/v2/privacy-policy" target="_blank"   rel="noopener noreferrer" class="footer-nav-link small">隐私政策</a>
+						<a href="https://ysx.gdzwfw.gov.cn/yhzx-consultation?mt=advise&bizid=30000"   rel="noopener noreferrer" target="_blank" class="footer-nav-link">服务建议</a>
+					</div>
+                </div>
+            </div>
+            <div class="foot_d">
+                <div class ="foot_f">
+                    <p class="foot_g" >联系我们</p>
+					<div class="footer-nav-bd">
+						<a class="footer-mp-item footer-ysx">
+							<div class="ysx-content">
+								<b class="logo-ysx"></b>
+								<div>扫一扫 进入12345掌上服务</div>
+							</div>
+							<span class="footer-mp-item-hover">
+								<b class="qrcode-ysx "></b>
+								<i>粤省心小程序码</i>
+							</span>
+						</a>
+						<div class="footer-contact">
+							<div class="footer-contact-tel">热线：12345</div>
+							<a target="_blank" href="//www.gdzwfw.gov.cn/portal/v2/contact-us"  rel="noopener noreferrer" class="footer-nav-link">联系信息</a>
+						</div>
+					</div>
+                </div>
+            </div>
+            <div class="foot_d">
+                <a href="javascript:;" class="foot_h tip" >广东省人民政府门户网站
+                     <span class="footer-mp-item-hover" >
+                         <b class="qrcode-gov " ></b>
+                         <i>广东省人民政府门户网站</i>
+                         <i class="footer-mp-item-hover--close " ></i>
+                     </span>
+                </a>
+                <a href="javascript:;" class="foot_h tip" >粤省事小程序
+                    <span class="footer-mp-item-hover" >
+                         <b class="qrcode-minapp " ></b>
+                         <i>粤省事小程序码</i>
+                         <i class="footer-mp-item-hover--close " ></i>
+                    </span>
+                </a>
+                <a href="javascript:;" class="foot_i tip" >粤商通APP
+                    <span class="footer-mp-item-hover" >
+                         <b class="qrcode-yst" ></b>
+                         <i>粤商通APP</i>
+                         <i class="footer-mp-item-hover--close " ></i>
+                    </span>
+                </a>
+            </div>
+            <div class="foot_e">
+				<div class="support">
+					<div class="support-bottom">
+						<a href="https://zfwzgl.www.gov.cn/exposure/jiucuo.html?site_code=4400000084&amp;url=http%3A%2F%2Fwww.gdzwfw.gov.cn%2Fportal%2Findex" target="_blank" class="support-link">
+							<span>政府网站找错</span>
+						</a>
+						<a href="http://bszs.conac.cn/sitename?method=show&amp;id=61643BF620EB1A7AE053022E1AAC1CB6" target="_blank" class="support-party">
+							<span>党政机关</span>
+						</a>
+					</div>
+				</div>
+            </div>
+        </div>
+<!--         <div class="foot"> -->
+<!--             <p>主办：广东省人民政府办公厅&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;承办：数字广东&nbsp;&nbsp;&nbsp;&nbsp;南方新闻<span>版权所有：广东省人民政府门户网站&nbsp;&nbsp;粤ICP备:05070829号&nbsp;&nbsp;网站标识码4400000131</span></p> -->
+<!--         </div> -->
+    </div>
+    
+    <div class="sub_foot_n">
+        <div class="sub_foot2">
+            <p>版权所有&nbsp;&nbsp;深圳市交通运输局&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 咨询投诉：12328&nbsp;&nbsp;粤ICP备06038972号</p>
+        </div>
+    </div>
+</div>
+	<!-- foot end-->
+</body>
+</html>

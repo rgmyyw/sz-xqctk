@@ -1,0 +1,761 @@
+	<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+
+
+
+
+
+
+
+
+
+
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+	<head>
+	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
+	<meta name="robots" content="noindex,nofollow" /><meta name="robots" content="noarchive" />
+	<title>深圳市小汽车增量调控管理信息系统--个人申请</title>
+	<link href="/apply/css/public_main.css" rel="stylesheet" type="text/css" />
+	<!--[if IE 6]>
+    <script type="text/javascript" src="/apply/front/js/DD_belatedPNG_0.0.8a.js"></script>
+    <script type="text/javascript">
+    DD_belatedPNG.fix('img,.header_left,.header_right,.subbg_t,.step1on,.step2on,.step3on,.step4on,.step1,.step2,.step3,.step4');
+    </script>
+<![endif]-->
+	<script src="/apply/js/jquery/jquery.tjall.js" type="text/javascript"></script>
+	<link rel="stylesheet" href="/apply/css/mopTip.css" type="text/css" />
+	<script type="text/javascript" src="/apply/js/jquery/jquery.mopTip.js"></script>
+	<script type="text/javascript" src="/apply/js/jquery/jquery.pngFix.js"></script>
+	<link rel="shortcut icon" href="/apply/images/favicon.ico" />
+	<link rel="stylesheet" id='skin' type="text/css" href="/apply/js/prompt/skin/qq/ymPrompt.css" />
+	<script type="text/javascript" src="/apply/js/prompt/ymPrompt.js"></script>
+<script>
+$(function(){ 
+	$.ajaxSetup ({ cache: false});
+	
+	function cancelApply(){
+		$.tjAjaxHref("/apply/app/login/person/cancel",{
+			success:function(){
+				window.location='/apply/app/login/person/manage';
+			}
+		});
+	}
+
+	$("#cancleButton").click(function(){
+		if(confirm("申请时间为当月8日之前的，方可参加当月的摇号或竞价。申请人“取消申请”后，如需参加摇号或竞价，需“重新申请”，“申请时间”也随之改变。确定取消申请吗?")){
+			if(false){
+				if(confirm("已经审核通过，真的确定取消申请吗?")){
+					cancelApply();
+				}
+			}else{
+				cancelApply();
+			}
+		}
+		return false;
+	});
+
+	$("#reApplyButton,#reApplyButton2,#reApplyButton3,#reApplyButton4").click(function(){
+		if(confirm("确定重新申请吗?")){
+		document.location.href="/apply/app/login/person/reapply";
+		}
+		return false;
+	});
+	
+	$("#specialApply").click(function(){
+		var message = "确定要申请参加专项摇号活动吗?";
+        var ballotCount = "0";
+        if(ballotCount != "" && ballotCount != "0"){
+            message = "您已累积参与0期普通小汽车摇号,当前阶梯数:0, " + message;
+        }
+        if(confirm(message)){
+        	$.tjAjaxHref("/apply/app/person/special/apply",{
+                success:function(){
+                    window.location='/apply/app/login/person/manage';
+                }
+            });
+        }
+        return false;
+    });
+	
+	$("#cancelSpecialApply").click(function(){
+        if(confirm("确定要取消专项摇号活动申请吗?")){
+        	$.tjAjaxHref("/apply/app/person/special/cancel",{
+                success:function(){
+                    window.location='/apply/app/login/person/manage';
+                }
+            });
+        }
+        return false;
+    });
+	
+	$("#keepUpButton").click(function(){
+		$(this).html('<img src="/apply/images/qryq2.gif" alt="确认延期" />');
+		$(this).unbind( "click" );
+		$.tjAjaxHref("/apply/app/login/person/keepup",{
+			success:function(){
+				window.location = "/apply/app/login/person/manage";
+			}
+		});
+		
+		return false;
+	});
+	
+	
+	
+	$("#hdNoteButton").click(function(){
+
+		ymPrompt.win({message:'/apply/app/increment/person/hdNote',width:1010,height:673,title:'温馨提示',iframe:true,dragOut:false});
+
+	});
+	
+	$("#hdNote22Button").click(function(){
+
+		ymPrompt.win({message:'/apply/app/increment/person/hdNote22',width:1010,height:673,title:'温馨提示',iframe:true,dragOut:false});
+
+	});
+	
+	$("#ssNoteButton").click(function(){
+
+		ymPrompt.win({message:'/apply/app/increment/person/ssNote',width:1010,height:673,title:'温馨提示',iframe:true,dragOut:false});
+
+	});
+	
+	$("#zxNoteButton").click(function(){
+
+		ymPrompt.win({message:'/apply/app/increment/person/zxNote',width:1010,height:673,title:'温馨提示',iframe:true,dragOut:false});
+
+	});
+	
+	
+	$("#keepUpButton7").click(function(){
+
+		if(confirm("确定要取消专项摇号活动申请吗?")){
+
+			$.tjAjaxHref("/apply/app/login/person/cancelZxApply",{
+				success:function(){
+					window.location = "/apply/app/login/person/manage";
+				}
+			});
+		}
+
+	});
+	
+	
+	function zxApply(){
+		$.tjAjaxHref("/apply/app/login/person/zxyh",{
+			success:function(){
+				window.location = "/apply/app/login/person/manage";
+			}
+		});
+	}
+	
+	$("#keepUpButton6").click(function(){
+
+
+		document.location.href="/apply/app/login/person/zxyhApply";
+	//	  ymPrompt.win({message:'/apply/app/login/person/zxyhApply',width:920,height:730,title:'历史情况',iframe:true,fixPosition:true,dragOut:false,handler:callBack});
+	//	  $("body").addClass("hiddenBody");
+	});
+	
+	$("#keepUpButton2").click(function(){
+		alert("一个有效期之内只能点击1次，您已完成本次点击。");
+		return false;
+	});
+	
+	$("#modPwButton").click(function(){
+		document.location.href="/apply/app/login/person/mod/passwd";
+	});
+	$("#extraApply").click(function(){
+		document.location.href="/apply/app/increment/person/extraApply";
+	})
+	$("#modMobileButton").click(function(){
+		document.location.href="/apply/app/login/person/mod/mobile";
+	});
+	$("#zxButton").click(function(){
+		//document.location.href="/apply/app/common/logout";
+		document.location.href="https://tyrz.gd.gov.cn/_tif_sso_logout_/?redirect_uri=https://apply.jtys.sz.gov.cn/apply/app/increment/ballot/affair";
+	});
+	$("#downApplyButton").click(function(){
+		var date = new Date();
+		window.location.href="/apply/app/login/person/down/apply?d="+date.getTime();
+	});
+	$("#printApplyButton").click(function(){
+		window.open("/apply/app/login/person/print/apply");
+	});
+	showDcodeMessage();
+	
+	
+	    
+	    
+		    /* if(confirm("温馨提示：密码长期不变有风险！为了您的账号安全，建议您每2-3个月更新一次密码，是否前往修改密码？")){
+	            window.location='/apply/app/login/person/mod/passwd';
+	        } */
+	    
+	
+	
+	
+	$("#localeApply").click(function(){
+		  ymPrompt.win({message:'/apply/app/login/person/localeApply',width:620,height:600,title:'温馨提示',iframe:true,fixPosition:true,dragOut:false});
+	});
+	//$("#applyHistory").click(function(){
+	//	  ymPrompt.win({message:'/apply/app/login/person/history?applyCode=1000000000001',width:920,height:600,title:'历史情况',iframe:true,fixPosition:true,dragOut:false,handler:callBack});
+	//	  $("body").addClass("hiddenBody");
+	//});
+	$("#applyHistory").click(function(){
+		  ymPrompt.win({message:'/apply/app/login/person/historyCode?idCode=110101199001011234&applyCode=1000000000001',width:920,height:730,title:'历史情况',iframe:true,fixPosition:true,dragOut:false,handler:callBack});
+		  $("body").addClass("hiddenBody");
+	});
+	
+	 
+	
+	$("#garkTsBtn").mopTip({'w':500,'h':200,'style':"overClick",'get':"#garkTs"});
+	$("#gajgTsBtn").mopTip({'w':500,'h':200,'style':"overClick",'get':"#gajgTs"});
+	$("#gacrjTsBtn").mopTip({'w':500,'h':160,'style':"overClick",'get':"#gacrjTs"});
+	$("#rbTsBtn").mopTip({'w':500,'h':300,'style':"overClick",'get':"#rbTs"});
+	$("#rb1TsBtn").mopTip({'w':500,'h':300,'style':"overClick",'get':"#rb1Ts"});
+	$("#rb2TsBtn").mopTip({'w':500,'h':300,'style':"overClick",'get':"#rb2Ts"});//<!-- 2021.4.20 社保提示信息 -->
+	
+	$("#linkToJJ").click(function(){
+		window.open("http://www.szxqcjj.com/?4a2d3x2ta","newwindow","location=no");
+	});
+});
+function callBack(bt){
+	$("body").removeClass("hiddenBody");
+}
+function downloadNorm(normId){
+	$("#form").remove();
+	$("<form id='form' method='post' action=''><input type='hidden' name='id' value='"+normId+"'/></form>").appendTo("#normId");
+	$("#form").attr("action","/apply/app/login/person/down/norm");
+	$("#form").submit();
+}
+function printNorm(normId){
+	$("#form").remove();
+	$("<form id='form' method='post' action=''><input type='hidden' name='id' value='"+normId+"'/></form>").appendTo("#normId");
+	$("#form").attr("action","/apply/app/login/person/print/norm");
+	$("#form").submit();
+}
+
+function closeYmPrompt(){
+	ymPrompt.doHandler("close");
+}
+ </script>
+ <style type="text/css">
+ .confirmNote{
+ 	height:30px; clear:both; padding:0px 10px; color: #2E8393;text-align: left;
+ }
+ </style>
+</head>
+<body>
+
+<!-- top start-->
+<div class="">
+	<!--top开始-->
+    <div class="i_topw">
+        <div class="i_top">
+            <div class="i_logo1" style="padding-top:23px;padding-left:20px;"><a href="#"><img src="/apply/images/zw/logo-x.png" alt="" height="35" width="35"/></a></div>
+            <div class="i_logo2" ><a href="http://www.gdzwfw.gov.cn/portal/index" style="font-size: 22px;" >广东政务服务网</a></div>
+            
+
+        </div>
+	</div>
+<!-- top end-->
+
+<div class="subbg_t"></div>
+
+
+
+<div class="subbg">
+<div id="toppic2">
+	<ul>
+		<li class="step1"></li>
+		<li class="step2"></li>
+		<li class="step3"></li>
+		<li class="step4on"></li>
+	</ul>
+</div>
+
+<!-- content start-->
+<div class="content">
+	<!-- 当前位置 start-- 个人增量（非本市户籍人员或持有深圳市有效居住证）-->
+	<dl class="place">
+		<dd class="float_left">个人、单位参加摇号申请增量指标（个人、单位参加竞价申请增量指标）</dd>
+		<dt >
+				<a style="color: #FF6E00" href="/apply/app/login/person/manage" class="orange">我的申请</a>|
+			
+				
+				<a href="#none" class="orange" style="font-size: 18px;font-weight:bolder;color: #FF6E00" id="cancleButton">取消申请</a>|
+				
+				
+			
+				
+					<a style="color: #FF6E00" href="#none" class="orange" id="extraApply">按新能源政策申请小汽车指标</a>|
+				
+				<a style="color: #FF6E00" href="#none" class="orange" id="modPwButton">修改密码</a>|
+				<a style="color: #FF6E00" href="#none" class="orange" id="modMobileButton">修改手机</a>|
+				<a style="color: #FF6E00" href="#none"  class="orange" id="zxButton">退出系统</a>
+		</dt>
+	</dl>
+	<div class="main_content">
+		<div class="main_content_bg">
+		  <table width="100%" border="0" cellspacing="0" cellpadding="0">
+		  <tr>
+		  <td>
+		  </td>
+		  </tr>
+            <tr>
+              <td align="center">
+				  <div class="result">
+				  		<p  class="confirmNote" style="color: red;line-height: 30px">
+							温馨提示：如果需要修改申请信息，请先取消申请，再次申请即可。
+						</p>
+				  		
+						 
+					     
+						
+						
+						 
+						
+					     
+					     
+					     
+			<h1 style="padding:40px;">个人小汽车增量指标申请表 <br/><font size="-1">（非本市户籍人员或持有深圳市有效居住证）</font></h1>
+			<dl class="state">
+				<dd>申请编码：<span  class="f_orange">1000000000001</span>
+					
+				</dd>
+
+				
+
+				<dt>申请状态： <span class="f_orange">
+
+				
+				
+					
+
+								
+					
+					
+					
+				指标失效
+			   
+			</span></dt>
+			</dl>
+			
+
+			
+			
+			
+	 <table width="100%" border="0" cellspacing="0" cellpadding="0">
+	 		
+	 	
+	 		
+	 		
+	 		
+	 		
+	 		
+	 		
+	 		
+	 		
+	 			<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+
+
+
+
+
+
+
+
+
+
+			  <tr>
+			  <td ><span class="blue">申请人姓名：</span><span style="font-size: 36px;font-family:黑体;">*丰</span> </td>
+				<td ><span class="blue">性    别：</span> 男</td>
+				<td class="wtd1"><span class="blue">出生日期：</span>1990 年 01 月 01 日</td>
+			  </tr>
+			  	<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+
+
+
+
+
+
+
+
+
+
+<tr>
+<td class="wtd1" colspan="3">
+	<dl>
+		<dd style="float:left;"><span class="blue">申请类型：</span> <font color="red">
+		
+			
+			纯电动小汽车
+		</font>
+		</dd>
+		
+		
+	</dl>
+</td>
+</tr>
+
+
+
+			  <tr>
+				<td colspan="3">
+				<dl>
+					<dd><span class="blue">证件类型：</span>居民身份证</dd>
+					<dd><span class="blue">证件号码：</span>
+					<span style="font-size: 36px;font-family:黑体;line-height: 50px;vertical-align: bottom;">**************4431</span>
+					
+					</dd>
+				</dl>
+				</td>
+			  </tr>
+			  <tr>
+				<td colspan="3">
+				<dl>
+					<dd><span class="blue">申请日期：</span>2025年09月18日</dd>
+				
+					<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+
+
+
+
+
+
+
+
+
+
+<dd><span class="blue">
+						
+							本人名下在本市登记的小汽车：
+							
+						
+					</span>
+					
+						
+							没有车或仅有一辆车
+							
+								
+						
+					
+					
+					</dd>
+				
+				</dl>
+				</td>
+			  </tr>
+			  
+			  <tr>
+				<td colspan="3">
+				<dl>
+					<dd><span class="blue">申请驾照时使用的证件类型：</span>居民身份证</dd>
+					<dd><span class="blue">机动车驾驶证证号：</span>110101199001011234</dd>
+					<dd><span class="blue">机动车驾驶证档案编号：</span>110109012345</dd>
+					<dd><span class="blue">准驾车型：</span>小型自动挡汽车(C2)</dd>
+					<dd><span class="blue">是否本地驾照：</span>
+							是
+							
+					</dd>
+					
+				</dl>
+				</td>
+			  </tr>
+			  
+		<!-- 6.12	    -->
+				
+			  <tr>
+				<td colspan="3">
+				<dl>
+					<dd><span class="blue">手机号码：</span>138****8000</dd>
+					<dd><span class="blue">固定电话：</span></dd>
+					<dd><span class="blue">电子邮箱：</span>*********@qq.com</dd>
+					<dd><span class="blue">在深居住地址：</span>北京市朝阳区*** </dd>
+					<dd><span class="blue">邮&nbsp;&nbsp;&nbsp;&nbsp;编：</span>200000</dd>
+					<dd><span class="blue">送审日期：</span>2025年09月18日</dd>
+				</dl>
+				</td>
+			  </tr>
+	 		
+	 		
+	 		
+	 	
+	 	
+	       
+			
+			
+			
+			
+			
+			
+
+			  
+			
+			
+			
+			
+			
+			 
+ 
+
+
+
+
+
+
+
+
+
+<tr>
+  <td colspan="4" ><span class="f_orange" style="line-height:30px;">常规增量指标摇号提示：<br/>
+  1、申请人在本系统注册登记的账户是深圳市小汽车指标调控管理中心对小汽车指标申请审核结果、摇号中签及其它业务申请办理结果的唯一指定送达渠道，深圳市小汽车指标调控管理中心每月23日在本系统公布审核结果，审核结果同时发送至申请人在本系统注册登记的账户，申请人可自行登录查询，申请人未及时查询的，相应法律后果由申请人自行承担。<br/>
+  2、审核结果为不合格的，如果申请人对审核结果有异议，可自公布之日起5个工作日内向相应的信息审核部门提交复核申请；逾期未提出的，视为无异议。<br/>
+  3、深圳市小汽车指标调控管理中心将于每月25日随机抽取申请人代表，参与26日(非工作日顺延)现场摇号活动，确保小汽车摇号工作的公开、公平、公正。<br/>
+4、参加摇号的申请人可在摇号当日下午6点后，登录账户查询摇号结果。中签情况以系统公布结果为准。<br/>
+5、申请人或单位获取指标后，办理车辆登记时，还应符合《机动车登记规定》等法律法规规定。<br/>
+6、名下有一个有效未使用指标或者有效的更新资格视为名下有一辆车。<br/>
+</span></td>
+</tr>
+
+
+
+			</table>
+			<!-- 第一页分隔符 -->
+			
+			<!-- 第二页分隔符 -->
+						  
+						<div class="sbtn">
+						 <a href="#none"><img id="printApplyButton" src="/apply/images/an_print.png" alt="打印" /></a>
+						 <a href="#none"><img id="downApplyButton" src="/apply/images/an_download.png" alt="下载" /></a>
+						 </div>
+					    <div class="clear"></div>
+					    
+		
+			<dl class="case2">
+				<dd>指标信息：</dd>
+				<dt>
+				<table width="100%" border="0" cellspacing="0" cellpadding="0">
+				  <tr>
+					<td class="wtd1" style="text-align:center;">指标编号</td>
+					<td class="wtd1" style="text-align:center;">指标获得日期</td>
+					<td class="wtd1" style="text-align:center;">指标状态</td>
+					<td style="text-align:center;">操作</td>
+				  </tr>
+				  
+			  	 <tr>
+					<td style="text-align:center;">1000000000001</td>
+				    <td style="text-align:center;" >2025-09-25</td>
+				    <td style="text-align:center;">
+				    	已过期
+					</td>
+				    <td class="telc" style="text-align:center" >
+				    
+				    </td>
+			 	 </tr>
+			 	 
+				</table>
+				</dt>
+			</dl>
+ 			 
+			<div class="clear"></div>
+		</div>
+			  </td>
+            </tr>
+            <tr>
+              <td align="center">&nbsp;</td>
+            </tr>
+          </table>
+		</div>
+	</div>
+	</div>
+</div>
+<!--main end-->
+<div class="hidden" style="display: none">
+  <div id="garkTs">
+<!-- <p style="text-align: left;font-size:15px;">&nbsp;&nbsp;&nbsp;&nbsp;<strong>一、复核地点</strong><br/>
+申请复核居住证信息的，到现居住地派出所的居住证受理点提出申请。受理点地址及联系方式见附件。<br />
+&nbsp;&nbsp;&nbsp;&nbsp;<strong>二、申请材料</strong><br />
+申请人申请复核需现场提供本人居民身份证及居住证原件、居民身份证复印件，受理点查验原件收取复印件。申请人本人不能到场的可由他人委托，由被委托人持委托书、被委托人居民身份证及上述申请材料代为办理。<br />
+&nbsp;&nbsp;&nbsp;&nbsp;<strong>三、注意事项</strong><br />
+受理点会在受理后8个工作日内向“深圳市小汽车增量调控管理系统”反馈结果，申请人可通过该系统查询结果。
+若申请人在“深圳市小汽车增量调控管理系统”未正确录入姓名及公民身份号码，受理点将无法查找原始审核纪录，无法进行复核操作。申请人遇到此种情况应在该系统进行信息更新。申请人发现本人居住证信息在公安部门相关系统登记有误的，及时向受理点申请更正。
+  </p> -->
+<p style="text-align: left;font-size:15px;">&nbsp;&nbsp;&nbsp;&nbsp;<strong>居住证复核说明：</strong><br/>
+申请核实居住证信息的，请根据不同的居住证类型进行相应的流程和操作。<br />
+&nbsp;&nbsp;&nbsp;&nbsp;<strong>（一）、身份类型选择的是“非本市户籍人员或持有深圳市有效居住证”</strong><br />
+该类型人员需审核“深圳经济特区居住证”信息。如审核未通过，您可在“深圳公安”微信公众号的“政务服务—户政业务—居住证、居住登记业务网上办理—居住证信息服务”栏目的“居住证状态查询功能”查看当前深圳经济特区居住证状态，确保居住证处于有效状态后，请登录“深圳市小汽车增量调控管理信息系统”系统取消申请、重新申请后等待相关部门审核。
+对深圳经济特区居住证业务有疑问的请咨询户政热线0755-84465000。<br />
+&nbsp;&nbsp;&nbsp;&nbsp;<strong>（二）、身份类型选择的是“持深汕特别合作区有效居住证的非深汕户籍人员”</strong><br />
+该类型人员需审核“广东省居住证”信息。如审核未通过，您可咨询0755-85127527了解证件状态等信息。确保居住证处于有效状态后，请登录“深圳市小汽车增量调控管理信息系统”系统取消申请、重新申请后等待相关部门审核。<br />
+  </p>
+</div>
+  <div id="gajgTs">
+ <p style="text-align: left;font-size:15px;">&nbsp;&nbsp;&nbsp;&nbsp;<strong>一、申请人申请驾驶证复核办事指南</strong><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;<strong>（一）复核指引</strong><br />
+1、须本人办理；<br />
+2、携带本人身份证、驾驶证原件及复印件；深圳市小汽车增量管理信息系统网上申请表。<br />
+&nbsp;&nbsp;&nbsp;&nbsp;<strong>（二）驾驶证复核受理窗口</strong><br />
+深圳市车管所  深圳市南山区龙井路128号西丽车管所综合办公大楼。<br />
+&nbsp;&nbsp;&nbsp;&nbsp;<strong>二、申请人申请机动车复核办事指南</strong><br />
+&nbsp;&nbsp;&nbsp;&nbsp;（一）复核指引<br />
+1、须本人办理；<br />
+2、携带身份证原件及复印件，深圳市小汽车增量管理信息系统网上申请表。<br />
+&nbsp;&nbsp;&nbsp;&nbsp;（二）、机动车复核受理窗口：<br />
+深圳市车管所  深圳市南山区龙井路128号西丽车管所综合办公大楼。<br />
+&nbsp;&nbsp;&nbsp;&nbsp;<strong>三、咨询电话：0755-83333333</strong>
+</p>
+  </div>
+  <div id="gacrjTs">
+ <p style="text-align: left;font-size:15px;">&nbsp;&nbsp;&nbsp;&nbsp; 对审核结果有异议的，请申请人携带个人小汽车增量指标申请表和护照等身份证明文件到罗湖区解放路4016号深圳市公安局出入境管理局一楼提出复核申请。<br /></p>
+  </div>
+  <div id="rbTs">
+  <p style="text-align: left;font-size:15px;">&nbsp;&nbsp;&nbsp;&nbsp;市医疗保障部门信息待定</p>
+  </div>
+  
+  <div id="rb1Ts">
+  <p style="text-align: left;font-size:15px;">&nbsp;&nbsp;&nbsp;&nbsp;<strong>（一）复核指引</strong><br />
+
+&nbsp;&nbsp;&nbsp;&nbsp;1、网站自助查询：登录社会保险个人网页后在社保信息查询-医疗保险-医疗缴交明细栏可查询医疗缴交情况；<br />
+
+&nbsp;&nbsp;&nbsp;&nbsp;2.自助服务终端自助查询：携带社保卡或身份证在各社保大厅的自助服务机上自助查询。<br />
+
+&nbsp;&nbsp;&nbsp;&nbsp;<strong>（二）受理窗口</strong><br />
+
+申请人对自助查询结果仍有异议的，可携带社保卡或身份证，在户籍（居住证）所在辖区的社保机构征收业务窗口查询。</p>
+  </div>
+  <!-- 2021.4.20 社保提示信息 -->
+  <div id="rb2Ts">
+  <p style="text-align: left;font-size:15px;">&nbsp;&nbsp;&nbsp;&nbsp;<strong>“社保信息审核不通过”常见问题解答</strong><br />
+  &nbsp;&nbsp;&nbsp;&nbsp;<strong>1. 申请人收到审核不通过短信通知，随后申请人在社保局官网查询已有24个月的连续缴纳记录，也无补缴情形。</strong><br />
+  &nbsp;&nbsp;&nbsp;&nbsp;原因:系统以申请人申请时间的缴纳情况作为审核依据，申请人发起申请与收到短信通知之间存在时间差（时间差最长可达一个半月），申请人提交申请之后有新的社保缴费记录产生，不计入在内。操作指引：如申请人参保记录有新增参保记录，新增后刚好满足24个月的，可根据指引重新发起申请，系统会重新审核。<br />
+  &nbsp;&nbsp;&nbsp;&nbsp;<strong>2. 申请人查到银行账号有新社保扣款记录，刚好扣款24个月，立即提交小汽车指标申请，但系统审核不通过。</strong><br />
+  &nbsp;&nbsp;&nbsp;&nbsp;原因：银行扣款时间与完成社保缴费时间存在时间差，银行扣款后还要经行扣款记录回传，社保基金入账等业务环节，只有完成了社保缴费业务且不是补缴的才能计入医疗保险缴费月数。申请前最好先在深圳市社会保险基金管理局官网的个人社保网上服务系统、微信公众号”深圳人社”“深圳社保”、社保自助终端等官方渠道查询确认缴费月数，确认达到24个月后再发起申请。<br />
+  &nbsp;&nbsp;&nbsp;&nbsp;<strong>3. 查询小汽车指标申请，长期显示审核“社保信息审核不通过”。</strong><br />
+  &nbsp;&nbsp;&nbsp;&nbsp;原因：请注意申请时间，可能显示的是历史审核结果。如有新增社保缴纳月数，目前已经满足条件，申请人可重新发起申请。
+  </p>
+  </div>
+  
+</div>
+<!--footer-->
+<link href="/apply/css/module.css" rel="stylesheet" type="text/css">
+
+<link href="/apply/css/module1.css" rel="stylesheet" type="text/css">
+<script src="/apply/js/jquery/jquery.taiji.all.js" type="text/javascript"></script>
+<script>
+$(function() {
+	$(".tab").click(function(){
+		$(".tab").next().hide();
+		$(this).next().show();
+	});
+	$(".tip").mouseover(function(){
+		$(".tip").children().hide();
+		$(this).children().toggle();
+	});
+	$(".tip").mouseout(function(){
+		$(".tab").next().hide();
+		$(".tip").children().hide();
+	});
+});
+</script>
+<div class="sub_foot">
+     <!--foot开始-->
+    <div class="foot_w">
+     
+       
+       
+       
+        <div class="foot_c">
+            <div class="foot_d">
+                <div class ="foot_f footer-nav-sitemap">
+                    <div>
+						<p class="foot_g" >网站信息</p>
+					</div>
+                    <!-- <div class ="foot_ga">
+                        <p class="foot_gb" ><a target="_blank" href="http://www.gdzwfw.gov.cn/portal/about-me" class="loc" >网站介绍</a></p>
+                        <p class="foot_gb" ><a target="_blank" href="http://www.gdzwfw.gov.cn/portal/privacy-policy" class="loc" >隐私政策</a></p>
+                        <p class="foot_gb" ><a target="_blank" href="http://www.gdzwfw.gov.cn/portal/suggest/advice" class="loc" >服务建议</a></p>
+                    </div> -->
+					<div class="footer-nav-bd">
+						<a href="http://www.gdzwfw.gov.cn/portal/v2/about-me" target="_blank"  rel="noopener noreferrer" class="footer-nav-link">网站介绍</a>
+						<a href="https://ysx.gdzwfw.gov.cn/yhzx-correct?bizid=30000" target="_blank"  rel="noopener noreferrer" class="footer-nav-link">网站纠错</a>
+						<a href="http://www.gdzwfw.gov.cn/portal/v2/privacy-policy" target="_blank"   rel="noopener noreferrer" class="footer-nav-link small">隐私政策</a>
+						<a href="https://ysx.gdzwfw.gov.cn/yhzx-consultation?mt=advise&bizid=30000"   rel="noopener noreferrer" target="_blank" class="footer-nav-link">服务建议</a>
+					</div>
+                </div>
+            </div>
+            <div class="foot_d">
+                <div class ="foot_f">
+                    <p class="foot_g" >联系我们</p>
+					<div class="footer-nav-bd">
+						<a class="footer-mp-item footer-ysx">
+							<div class="ysx-content">
+								<b class="logo-ysx"></b>
+								<div>扫一扫 进入12345掌上服务</div>
+							</div>
+							<span class="footer-mp-item-hover">
+								<b class="qrcode-ysx "></b>
+								<i>粤省心小程序码</i>
+							</span>
+						</a>
+						<div class="footer-contact">
+							<div class="footer-contact-tel">热线：12345</div>
+							<a target="_blank" href="//www.gdzwfw.gov.cn/portal/v2/contact-us"  rel="noopener noreferrer" class="footer-nav-link">联系信息</a>
+						</div>
+					</div>
+                </div>
+            </div>
+            <div class="foot_d">
+                <a href="javascript:;" class="foot_h tip" >广东省人民政府门户网站
+                     <span class="footer-mp-item-hover" >
+                         <b class="qrcode-gov " ></b>
+                         <i>广东省人民政府门户网站</i>
+                         <i class="footer-mp-item-hover--close " ></i>
+                     </span>
+                </a>
+                <a href="javascript:;" class="foot_h tip" >粤省事小程序
+                    <span class="footer-mp-item-hover" >
+                         <b class="qrcode-minapp " ></b>
+                         <i>粤省事小程序码</i>
+                         <i class="footer-mp-item-hover--close " ></i>
+                    </span>
+                </a>
+                <a href="javascript:;" class="foot_i tip" >粤商通APP
+                    <span class="footer-mp-item-hover" >
+                         <b class="qrcode-yst" ></b>
+                         <i>粤商通APP</i>
+                         <i class="footer-mp-item-hover--close " ></i>
+                    </span>
+                </a>
+            </div>
+            <div class="foot_e">
+				<div class="support">
+					<div class="support-bottom">
+						<a href="https://zfwzgl.www.gov.cn/exposure/jiucuo.html?site_code=4400000084&amp;url=http%3A%2F%2Fwww.gdzwfw.gov.cn%2Fportal%2Findex" target="_blank" class="support-link">
+							<span>政府网站找错</span>
+						</a>
+						<a href="http://bszs.conac.cn/sitename?method=show&amp;id=61643BF620EB1A7AE053022E1AAC1CB6" target="_blank" class="support-party">
+							<span>党政机关</span>
+						</a>
+					</div>
+				</div>
+            </div>
+        </div>
+<!--         <div class="foot"> -->
+<!--             <p>主办：广东省人民政府办公厅&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;承办：数字广东&nbsp;&nbsp;&nbsp;&nbsp;南方新闻<span>版权所有：广东省人民政府门户网站&nbsp;&nbsp;粤ICP备:05070829号&nbsp;&nbsp;网站标识码4400000131</span></p> -->
+<!--         </div> -->
+    </div>
+    
+    <div class="sub_foot_n">
+        <div class="sub_foot2">
+            <p>版权所有&nbsp;&nbsp;深圳市交通运输局&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 咨询投诉：12328&nbsp;&nbsp;粤ICP备06038972号</p>
+        </div>
+    </div>
+</div>
+<!--footer end-->
+</body>
+</html>
