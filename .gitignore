@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+data/
+.env
+*.sqlite3
+.DS_Store
+.codegraph/
+# 备份包里有 secret_key 和加密后的凭据, 合在一起等于明文凭据, 不能入库
+xqctk-backup-*.tgz

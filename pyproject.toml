@@ -1,0 +1,34 @@
+[project]
+name = "sz-xqctk"
+version = "0.1.0"
+description = "深圳小汽车增量指标自动取消重提 + 仪表盘"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "jinja2>=3.1",
+    "python-multipart>=0.0.9",
+    "requests>=2.32",
+    "pycryptodome>=3.20",
+    "beautifulsoup4>=4.12",
+    "ddddocr>=1.5",
+    "pillow>=10",
+    "numpy>=1.26",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "httpx>=0.27",
+]
+
+[tool.setuptools]
+packages = { find = { include = ["app*"] } }
+
+[tool.setuptools.package-data]
+"app.web" = ["templates/*.html", "static/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = ["ignore::DeprecationWarning"]
