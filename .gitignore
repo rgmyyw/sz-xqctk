@@ -9,3 +9,5 @@ data/
 .codegraph/
 # 备份包里有 secret_key 和加密后的凭据, 合在一起等于明文凭据, 不能入库
 xqctk-backup-*.tgz
+# 设计文档只留在本地, 不进仓库
+docs/superpowers/

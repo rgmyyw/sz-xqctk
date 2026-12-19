@@ -222,7 +222,4 @@ app/
   tasks/           能力注册表、任务流水线 (runner.py)、安全闸 (gate.py)
   web/             面板: 路由、鉴权、模板、样式
 tests/             pytest; 夹具全部脱敏
-docs/superpowers/specs/2026-12-18-design.md   设计文档
 ```
-
-设计与取舍见 [设计文档](docs/superpowers/specs/2026-12-18-design.md)。
