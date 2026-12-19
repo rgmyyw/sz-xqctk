@@ -1,0 +1,25 @@
+services:
+  sz-xqctk:
+    build:
+      context: .
+      args:
+        # 国内可改为镜像源,如 https://pypi.tuna.tsinghua.edu.cn/simple
+        PIP_INDEX_URL: ${PIP_INDEX_URL:-https://pypi.org/simple}
+    image: sz-xqctk:latest
+    container_name: sz-xqctk
+    restart: unless-stopped
+    ports:
+      - "${PORT:-8080}:8080"
+    env_file: .env
+    environment:
+      DATA_DIR: /data
+      TZ: ${TZ:-Asia/Shanghai}
+    volumes:
+      # 默认用命名卷: 数据存在 Docker 自己管理的卷里, 不经过宿主机文件共享。
+      # 想放到自己指定的目录: 在 .env 里把 DATA_PATH 填成绝对路径, 即改为绑定挂载。
+      - "${DATA_PATH:-xqctk_data}:/data"
+
+volumes:
+  xqctk_data:
+    # 实际卷名固定为 sz-xqctk_data (不随项目目录名变化), 备份/恢复命令里直接引用
+    name: sz-xqctk_data
