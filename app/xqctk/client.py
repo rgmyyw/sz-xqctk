@@ -118,6 +118,13 @@ class XqctkClient:
         self.timeout = timeout
         self._captcha_getter = captcha_getter
 
+    def __enter__(self) -> XqctkClient:
+        return self
+
+    def __exit__(self, *exc_info) -> bool:
+        self.s.close()  # Runner 每次任务新建一个客户端并用 with 管理: 跑完或出错都关掉连接; 返回 False 让错误原样上抛
+        return False
+
     # ---------- 基础 ----------
 
     def _request(self, method: str, url: str, headers: dict, **kw):

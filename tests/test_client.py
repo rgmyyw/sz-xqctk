@@ -32,6 +32,10 @@ class FakeSession:
     def __init__(self, script):
         self.script = {k: list(v) for k, v in script.items()}
         self.calls = []
+        self.closed = False
+
+    def close(self):
+        self.closed = True
 
     def request(self, method, url, **kw):
         path = "/" + url.split("//", 1)[1].split("/", 1)[1].split("?")[0]
@@ -50,6 +54,27 @@ def _login_resp(message=None):
 
 def _hdr(kw, name):
     return {k.lower(): v for k, v in kw["headers"].items()}[name.lower()]
+
+
+# ---------- 生命周期 ----------
+
+
+def test_client_as_context_manager_closes_its_session():
+    """Runner 用 `with client_factory() as client` 管理客户端: 每次任务新建一个, 跑完就关连接。
+    真实客户端必须支持这个协议 —— 此前只有测试替身 FakeClient 支持, 真机一进任务就报 TypeError。"""
+    s = FakeSession({})
+    with XqctkClient(session=s) as c:
+        assert c.s is s
+    assert s.closed
+
+
+def test_client_context_closes_on_error_and_lets_error_through():
+    """任务中途出错: 连接照样关掉, 错误原样抛给 Runner 记进运行记录, 不能被 with 吞掉。"""
+    s = FakeSession({})
+    with pytest.raises(RuntimeError, match="boom"):
+        with XqctkClient(session=s):
+            raise RuntimeError("boom")
+    assert s.closed
 
 
 # ---------- 登录 ----------

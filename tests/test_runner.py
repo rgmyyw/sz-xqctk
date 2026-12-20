@@ -1,13 +1,16 @@
 """任务流水线: 登录纪律 (口令错即停 / 封禁冷却 / 会话失效重登一次)、同步、取消重提、安全闸联动。"""
+import base64
+
 import pytest
 
 from app.scheduler import Scheduler
 from app.store import Store
 from app.tasks.gate import Action
 from app.tasks.runner import Runner, TaskError
-from app.xqctk.client import SessionExpired, SiteError
+from app.xqctk.client import SessionExpired, SiteError, XqctkClient
 from app.xqctk.parsers import LoginOutcome, LoginResult, ManageInfo, parse_manage
 
+from tests.test_client import FakeResponse, FakeSession, _login_resp
 from tests.test_parsers import FIX
 from tests.test_store import KEY
 
@@ -356,3 +359,59 @@ def test_unknown_task_rejected(env):
     store, acct, client, notifier, runner = env
     with pytest.raises(ValueError):
         runner.run(acct.id, "hack")
+
+
+# ---------- 与真实客户端的接缝 ----------
+# 上面的用例都跑手写替身 FakeClient, 只验证流水线自己的逻辑; 替身比真类多出的协议、对不上的方法签名,
+# 只有把真实 XqctkClient 接上来跑才测得出来 (假会话按脚本应答, 不联网)。
+
+
+def _runner_with_real_client(store, script):
+    session = FakeSession(script)
+    runner = Runner(
+        store,
+        client_factory=lambda: XqctkClient(session=session, captcha_getter=lambda: b"img"),
+        solver=FakeSolver(), notifier=FakeNotifier(), pause=0,
+    )
+    return session, runner
+
+
+def _page(name):
+    return FakeResponse(200, text=(FIX / name).read_text(encoding="utf-8"))
+
+
+def _ok(text):
+    return FakeResponse(200, {"taiji_note": base64.b64encode(text.encode()).decode()})
+
+
+def test_sync_runs_with_the_real_client(env):
+    """曾因 XqctkClient 不支持 with 协议, 真机一进任务就报 TypeError; 替身自带该协议, 所以这里之前测不出来。"""
+    store, acct, *_ = env
+    s, runner = _runner_with_real_client(store, {
+        ("POST", "/apply/app/increment/person/login"): [_login_resp()],
+        ("GET", "/apply/app/login/person/manage"): [_page("manage_before.html")],
+    })
+    run = runner.run(acct.id, "sync")
+    assert run.status == "success", run.error
+    assert "指标失效" in run.summary and s.closed
+
+
+def test_reapply_runs_with_the_real_client(env):
+    """用真实 XqctkClient 走完取消重提全链路: 登录 → 管理页 → 取消 → 说明页 → 表单 → 提交 → 复核。"""
+    store, acct, *_ = env
+    form = "/apply/app/login/person/zzz/reapply"
+    s, runner = _runner_with_real_client(store, {
+        ("POST", "/apply/app/increment/person/login"): [_login_resp()],
+        ("GET", "/apply/app/login/person/manage"): [_page("manage_before.html"), _page("manage_after.html")],
+        ("POST", "/apply/app/login/person/cancel"): [_ok("取消申请成功")],
+        ("GET", "/apply/app/login/person/reapply"): [_page("reapply_intro.html")],
+        ("GET", form): [_page("reapply_form.html")],
+        ("POST", form): [_ok("申请成功")],
+    })
+    run = runner.run(acct.id, "reapply")
+    assert run.status == "success", run.error
+    assert "重新申请成功" in run.summary and s.closed
+    assert [p for _, p, _ in s.calls] == [
+        "/apply/app/increment/person/login", "/apply/app/login/person/manage", "/apply/app/login/person/cancel",
+        "/apply/app/login/person/reapply", form, form, "/apply/app/login/person/manage",
+    ]
