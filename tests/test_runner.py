@@ -1,5 +1,6 @@
 """任务流水线: 登录纪律 (口令错即停 / 封禁冷却 / 会话失效重登一次)、同步、取消重提、安全闸联动。"""
 import base64
+from datetime import datetime
 
 import pytest
 
@@ -366,12 +367,12 @@ def test_unknown_task_rejected(env):
 # 只有把真实 XqctkClient 接上来跑才测得出来 (假会话按脚本应答, 不联网)。
 
 
-def _runner_with_real_client(store, script):
+def _runner_with_real_client(store, script, clock=None):
     session = FakeSession(script)
     runner = Runner(
         store,
         client_factory=lambda: XqctkClient(session=session, captcha_getter=lambda: b"img"),
-        solver=FakeSolver(), notifier=FakeNotifier(), pause=0,
+        solver=FakeSolver(), notifier=FakeNotifier(), pause=0, clock=clock,
     )
     return session, runner
 
@@ -415,3 +416,22 @@ def test_reapply_runs_with_the_real_client(env):
         "/apply/app/increment/person/login", "/apply/app/login/person/manage", "/apply/app/login/person/cancel",
         "/apply/app/login/person/reapply", form, form, "/apply/app/login/person/manage",
     ]
+
+
+def test_scheduler_does_not_rehammer_a_failing_auto_sync(env):
+    """部署实例上的事故: 任务失败后 last_sync_at 不写回, 调度器每个轮询 (30 秒) 都重新选中同一个账号。
+    这里让验证码一直认不对 (每轮最多提交 3 次), 真实 Runner 接真实调度器: 同一个时点只登录一轮, 第二天的时点才再来。"""
+    store, acct, *_ = env
+    now = {"v": "2026-12-19T23:00:00+08:00"}
+    s, runner = _runner_with_real_client(store, {
+        ("POST", "/apply/app/increment/person/login"): [_login_resp("验证码不正确")] * 6,
+    }, clock=lambda: now["v"])
+    sched = Scheduler(store, runner, clock=lambda: datetime.fromisoformat(now["v"]))
+
+    assert sched.tick() == [acct.id] and len(s.calls) == 3
+    now["v"] = "2026-12-19T23:00:30+08:00"  # 下一个轮询
+    assert sched.tick() == [] and len(s.calls) == 3
+    now["v"] = "2026-12-19T23:59:00+08:00"  # 当天晚些时候 (比如容器重启过) 也不
+    assert sched.tick() == [] and len(s.calls) == 3
+    now["v"] = "2026-12-20T09:00:00+08:00"  # 第二天的时点
+    assert sched.tick() == [acct.id] and len(s.calls) == 6

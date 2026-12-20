@@ -102,7 +102,8 @@ class Runner:
             raise KeyError(account_id)
         if self.store.active_run(account_id):
             raise RuntimeError("该账号已有任务在运行")
-        run_id = self.store.create_run(account_id, account.label, task=task, trigger=trigger)
+        # started_at 也取执行器的时钟: 调度器拿它和自己的时钟比「这个时点是否已自动跑过」, 两边必须是同一个时钟
+        run_id = self.store.create_run(account_id, account.label, task=task, trigger=trigger, now=self.clock())
         self.store.set_state(account_id, state="running", state_text="任务执行中")
         status, summary, error, fail_state = "error", "", "", None
         try:

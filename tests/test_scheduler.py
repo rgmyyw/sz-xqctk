@@ -142,6 +142,47 @@ def test_tick_daily_sync_after_time_once_per_day(tmp_path):
     assert sched.tick() == []
 
 
+def test_failed_auto_sync_is_not_retried_until_the_next_slot(tmp_path):
+    """自动同步失败不重试, 每账号每个时点最多一次 (设计纪律: 只有「定时重提」失败才重试)。
+    曾经: last_sync_at 只在成功时写回, 失败的同步每个轮询 (30 秒) 都被重新选中 —— 部署实例一晚上
+    记了 58 条同一条错误的失败记录; 要不是当时错在任何网络请求之前, 就是每 30 秒敲一轮官网登录。"""
+    store, runner, sched, now = make(tmp_path)
+    a = store.create_account(label="a", phone="13800000000", password="p")
+    now["v"] = at("2026-12-18T09:00:00")
+    assert sched.tick() == [a.id]
+    recorded_run(store, a.id, "2026-12-18T09:00:05+08:00", task="sync", trigger="daily")  # 这次失败了
+    store.set_state(a.id, state="error")
+    now["v"] = at("2026-12-18T09:00:30")  # 下一个轮询
+    assert sched.tick() == [] and runner.calls == [(a.id, "sync", "daily")]
+    now["v"] = at("2026-12-18T23:00:00")  # 当天晚些时候 (比如容器重启过) 也一样
+    assert sched.tick() == [] and len(runner.calls) == 1
+    now["v"] = at("2026-12-19T09:00:00")  # 第二天的时点照常
+    assert sched.tick() == [a.id] and len(runner.calls) == 2
+
+
+def test_failed_morning_sync_does_not_block_the_evening_check(tmp_path):
+    """摇号日: 早上那次失败了, 不影响 19:30 的加查 (它的有效线是 18 点); 加查自己也只跑一次。"""
+    store, runner, sched, now = make(tmp_path)
+    a = store.create_account(label="a", phone="13800000000", password="p")
+    recorded_run(store, a.id, "2026-12-26T09:00:05+08:00", task="sync", trigger="daily")
+    store.set_state(a.id, state="error")
+    now["v"] = at("2026-12-26T19:30:00")
+    assert sched.tick() == [a.id] and runner.calls == [(a.id, "sync", "result")]
+    recorded_run(store, a.id, "2026-12-26T19:30:05+08:00", task="sync", trigger="result")  # 加查也失败了
+    now["v"] = at("2026-12-26T19:31:00")
+    assert sched.tick() == [] and len(runner.calls) == 1
+
+
+def test_failed_manual_sync_does_not_use_up_the_automatic_slot(tmp_path):
+    """手动同步是用户自己点的, 不占自动同步的次数: 时点到了照样自动同步一次 (手动同步成功过则算, 由 last_sync_at 体现)。"""
+    store, runner, sched, now = make(tmp_path)
+    a = store.create_account(label="a", phone="13800000000", password="p")
+    recorded_run(store, a.id, "2026-12-18T08:30:00+08:00", task="sync", trigger="manual")
+    store.set_state(a.id, state="error")
+    now["v"] = at("2026-12-18T09:00:00")
+    assert sched.tick() == [a.id] and runner.calls == [(a.id, "sync", "daily")]
+
+
 def test_disabled_and_running_accounts_not_picked(tmp_path):
     store, runner, sched, now = make(tmp_path)
     a = store.create_account(label="a", phone="13800000000", password="p")

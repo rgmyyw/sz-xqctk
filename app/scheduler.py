@@ -4,7 +4,8 @@
 - 每月重提槽位: 每个账号各自的 day/hour/minute (默认每月 2 日 09:30, 当月 8 日前提交才参加当月摇号);
   槽位任务失败后 1 小时重试, 当天最多 3 次, 然后等下个月。
 - 同步: 每日同步 (全局时间, 默认 09:00, 可关), 每个账号每天最多一次, 用于刷新状态与「中签」提醒;
-  摇号日 (26-28 日) 19:30 另加查一次, 因为官网摇号当日下午 6 点后才出结果, 只靠次日早上才太晚。
+  摇号日 (26-28 日) 19:30 另加查一次, 因为官网摇号当日下午 6 点后才出结果, 只靠次日早上才太晚;
+  自动同步失败不重试 (每账号每个时点最多一次), 要再试只能手动点。
 
 纪律:
 - 密码错误 (账号状态 auth_error) 即停: 不重试、不跑每日同步, 直到用户更新密码或手动运行;
@@ -107,6 +108,7 @@ class Scheduler:
 
         取今天最近一个已到点的时点; 每个时点有一条「有效线」: 线之后同步过的账号说明状态已经够新, 不再登录。
         每日同步的线是当天零点 (早上手动同步过就不再自动同步); 摇号日加查的线是 18 点 (之前同步时结果还没出)。
+        线之后自动跑过同步的账号 (不论成败) 也不再登录: 自动同步失败不重试, 每账号每个时点最多一次。
         """
         cfg = {**DAILY_SYNC_DEFAULT, **(self.store.get_setting("daily_sync") or {})}
         if not cfg.get("enabled", True):
@@ -124,9 +126,19 @@ class Scheduler:
         at, valid_since, trigger = max(slots)
         if at > now:
             return []
+        line = valid_since.isoformat()
+        # 只看 last_sync_at (成功才写回) 的话, 失败的同步每个轮询都会被重新选中, 变成每 30 秒敲一轮官网登录。
+        # 只数自动触发的记录: 手动同步失败不占自动的次数, 手动同步成功过由 last_sync_at 体现。
+        tried = {
+            r["account_id"]: r["at"] for r in self.store.query(
+                "SELECT account_id, MAX(started_at) AS at FROM runs "
+                "WHERE task='sync' AND \"trigger\" IN ('daily', 'result') GROUP BY account_id"
+            )
+        }
         return [
             (a, trigger) for a in self.store.list_accounts()
-            if a.enabled and a.state not in ("running", AUTH_ERROR) and (a.last_sync_at or "") < valid_since.isoformat()
+            if a.enabled and a.state not in ("running", AUTH_ERROR)
+            and (a.last_sync_at or "") < line and (tried.get(a.id) or "") < line
         ]
 
     # ---------- 执行 ----------
